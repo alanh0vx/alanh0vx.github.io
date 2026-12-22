@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>BUZZ! Mosquito Mission｜蚊の大作戦</title>
+<meta name="description" content="扮演蚊仔偷襲吸血，或者做人類反擊滅蚊！5個隨機3D場景、爆笑頭目戰、完美閃避同戰績分享。手機／電腦即玩！">
+<link rel="canonical" href="https://alanh0vx.github.io/buzz/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BUZZ! Mosquito Mission">
+<meta property="og:title" content="BUZZ! Mosquito Mission｜蚊の大作戦">
+<meta property="og:description" content="扮演蚊仔偷襲吸血，或者做人類反擊滅蚊！5個隨機3D場景、爆笑頭目戰、完美閃避同戰績分享。手機／電腦即玩！">
+<meta property="og:url" content="https://alanh0vx.github.io/buzz/">
+<meta property="og:locale" content="zh_HK">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:image" content="https://alanh0vx.github.io/buzz/og-buzz.jpg">
+<meta property="og:image:secure_url" content="https://alanh0vx.github.io/buzz/og-buzz.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BUZZ! Mosquito Mission：一隻狡猾嘅卡通蚊仔避開嬲爆人類嘅電蚊拍。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BUZZ! Mosquito Mission｜蚊の大作戦">
+<meta name="twitter:description" content="扮演蚊仔偷襲吸血，或者做人類反擊滅蚊！5個隨機3D場景、爆笑頭目戰、完美閃避同戰績分享。手機／電腦即玩！">
+<meta name="twitter:image" content="https://alanh0vx.github.io/buzz/og-buzz.jpg">
+<meta name="twitter:image:alt" content="BUZZ! Mosquito Mission：一隻狡猾嘅卡通蚊仔避開嬲爆人類嘅電蚊拍。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game" class="menu">
+  <canvas id="world" aria-label="3D mosquito game"></canvas>
+  <div class="vignette"></div><div id="speedlines"></div>
+  <header class="topbar">
+    <div class="brand"><span class="mini-bug">✦</span><span>BUZZ<span class="red">!</span></span><small>蚊の大作戦</small></div>
+    <div class="topright"><button id="sound" class="iconbtn" aria-label="Toggle sound">♫</button><div class="lang"><button data-lang="en">EN</button><button data-lang="hk" class="active">繁中</button><button data-lang="ja">日本語</button></div><button id="pause" class="iconbtn hidden" aria-label="Pause">Ⅱ</button></div>
+  </header>
+  <div id="markers"></div>
+  <div id="playerTag" class="player-tag hidden">▼<span data-t="you">YOU</span></div>
+  <section class="hud hidden" id="hud">
+    <div class="missioncard">
+      <div class="levelrow"><span class="pill" id="level">STAGE 01 / 05</span><div class="level-meta"><span id="attemptTag" class="attempt-tag">第 1 次挑戰</span><span class="timer" id="timer">00:00</span></div></div>
+      <h2 id="venue">Living room</h2><div id="phaseLabel" class="phase-label">第一階段 · 普通任務</div>
+      <div class="meterline"><span id="bloodLabel" data-t="blood">BLOOD COLLECTED</span><strong><span id="blood">0.00</span><small> / <span id="goal">0.60</span> mL</small></strong></div>
+      <div class="meter"><div id="fill"></div><div class="meter-marks"></div></div>
+      <div id="mosquitoLives" class="mosquito-lives hidden"><span data-t="livesLabel">蚊命</span><strong id="lifeHearts" aria-hidden="true">♥ ♥ ♥</strong><span id="lifeCount" class="life-count">3 / 3</span></div><div id="bossPanel" class="boss-panel hidden"><strong id="bossName"></strong><span id="bossTrait"></span><div id="bossHPRow" class="boss-hp-row hidden"><div><span data-t="bossHP">頭目體力</span><b id="bossHPText"></b></div><div class="boss-hp-track"><i id="bossHPFill"></i></div></div></div><div id="humanCounter" class="human-counter hidden"><span data-t="stopped">已消滅蚊仔</span><strong id="killCount">0 / 5</strong></div><div class="objective" id="obj">Fly near a target and hold BITE.</div>
+    </div>
+    <div class="right-hud">
+      <div class="dangerbox"><span class="statusdot" id="statusdot"></span><span id="status">STEALTH</span></div>
+      <button id="hudToggle" class="hud-toggle" type="button" aria-expanded="false" aria-controls="bossPanel radar obj" title="Expand HUD">+</button><div id="radar"><canvas id="map" width="180" height="122"></canvas><div class="map-label" data-t="radar">TARGET RADAR</div><div class="cone-legend"><span><i></i><em data-t="safeCone">Unalerted</em></span><span><i></i><em data-t="riskCone">Danger</em></span></div></div>
+    </div>
+  </section>
+  <div id="bossBanner" class="boss-banner hidden" aria-live="polite"><div id="bossBannerTitle"></div><strong id="bossBannerName"></strong><span id="bossBannerTrait"></span></div><div id="callout" class="callout hidden"></div>
+  <div id="dodgeBubble" class="dodge-bubble hidden" aria-live="polite"><span data-t="playerPerfectDodge">完美閃避！</span><strong id="dodgeQuote"></strong></div><div id="biteSpot" class="bite-spot hidden"><i></i><span></span></div>
+  <div id="biteFocus" class="bite-focus hidden" aria-live="polite"></div>
+  <div id="impact" class="impact hidden" aria-live="polite"><div class="impact-lines"></div><div class="impact-card"><div class="impact-word" id="impactWord">SPLAT!</div><div class="impact-sub" id="impactSub">DIRECT HIT!</div></div></div>
+  <div id="cutDialogue" class="cut-dialogue hidden" aria-live="polite"><div id="mosqSpeech" class="cut-speech mosquito-speech hidden"><span class="cut-speaker"></span><strong class="cut-text"></strong></div><div id="npcSpeech" class="cut-speech npc-speech hidden"><span class="cut-speaker"></span><strong class="cut-text"></strong></div><button id="skipCut" class="skip-cut hidden" data-t="skip">跳過動畫</button></div>
+  <div class="action-hint hidden" id="hint"><span class="key">F</span><span id="hintText">HOLD TO BITE</span></div>
+  <div id="controls" class="controls hidden">
+    <div class="control"><span class="key">W A S D</span><span data-t="fly">Fly</span></div><div class="control"><span class="key">Q / E</span><span id="controlHeight" data-t="height">Rise / fall</span></div><div class="control"><span class="key">F</span><span id="controlBite" data-t="bite">Hold to bite</span></div><div class="control"><span class="key">SHIFT</span><span data-t="dash">Dash</span></div><div class="control"><span class="key">ESC</span><span data-t="pause">Pause</span></div>
+  </div>
+  <div id="toolBar" class="tool-bar hidden"><div class="tool-status" id="humanToolStatus"></div><div class="tool-buttons">
+<button data-tool="0" class="active"><span class="tool-icon">✋</span><span class="tool-name" data-t="handTool">手掌</span><span class="tool-stock">∞</span><kbd>1</kbd></button>
+<button data-tool="1"><span class="tool-icon">📘</span><span class="tool-name" data-t="bookTool">書本</span><span class="tool-stock">∞</span><kbd>2</kbd></button>
+<button data-tool="2"><span class="tool-icon">⚡</span><span class="tool-name" data-t="racketTool">電蚊拍</span><span class="tool-stock">∞</span><kbd>3</kbd></button>
+<button data-tool="3"><span class="tool-icon">💧</span><span class="tool-name" data-t="waterTool">水槍</span><span class="tool-stock">5</span><kbd>4</kbd></button>
+<button data-tool="4"><span class="tool-icon">💨</span><span class="tool-name" data-t="sprayTool">殺蟲噴霧</span><span class="tool-stock">3</span><kbd>5</kbd></button>
+</div></div>
+  <div id="touch" class="touch hidden"><div id="mobileJoystick" class="mobile-joystick" role="group" aria-label="Move"><div class="joystick-ring"></div><div id="joystickKnob" class="joystick-knob"></div></div><div class="dpad"><button data-key="w">▲</button><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div class="touch-actions"><button id="touchQ" data-key="q">↑</button><button id="touchE" data-key="e">↓</button><button data-key="shift" data-t="dash">Dash</button><button id="touchBite" class="bite-btn" data-key="f" data-t="biteShort">BITE</button></div></div>
+  <aside id="menu" class="menu-panel">
+    <div class="eyebrow"><span></span><span data-t="tagline">THE TINIEST TROUBLEMAKER</span></div>
+    <div class="japanese-title">蚊の大作戦</div>
+    <h1>BUZZ<span>!</span><small>MOSQUITO<br>MISSION</small></h1>
+    <p id="menuIntro" data-t="intro">A tiny mosquito. A big appetite. A whole world of angry humans.</p>
+    <div class="mode-picker" aria-label="Game mode"><button id="modeMosquito" class="active" data-t="mosquitoMode">蚊仔模式</button><button id="modeHuman" data-t="humanMode">人類模式</button></div>
+    <div class="menu-brief">
+      <div><b id="menuNum1">05</b><span id="menuTxt1" data-t="stages">Random stages</span></div><div><b id="menuNum2">1</b><span id="menuTxt2" data-t="life">Life. No second chances.</span></div>
+    </div>
+    <button id="start" class="primary"><span data-t="start">START MISSION</span><span class="btn-spark">✦</span></button>
+    <div class="menu-links"><button id="how" class="secondary" data-t="how">How to play</button><button id="mobileSettingsMenu" class="secondary mobile-settings-link" data-t="mobileSettings">手機操控</button></div>
+    <div class="footer-note" data-t="foot">3D • STEALTH ARCADE • ANIME STYLE</div>
+  </aside>
+  <div id="venuePreview" class="venue-preview"><span class="smallcap" data-t="scenePreview">VENUE PREVIEW</span><strong id="previewName">Living room</strong><span class="preview-label" data-t="randomNote">5 random venues each run</span><button id="reroll" class="iconbtn" aria-label="Shuffle preview">⟳</button></div>
+  <div id="helpModal" class="overlay hidden"><div class="modal"><button class="close" id="closeHelp" aria-label="Close">×</button><h2 data-t="how">How to play</h2><div class="help-list"><div><span>01</span><div><b id="hTitle0" data-t="help1">Find a target</b><p id="hDesc0" data-t="help1d">Fly with WASD or arrows. Q rises, E descends. Fly close to a human's exposed skin.</p></div></div><div><span>02</span><div><b id="hTitle1" data-t="help2">Sip and escape</b><p id="hDesc1" data-t="help2d">Hold F to bite. Release and dash away with Shift before the warning meter fills.</p></div></div><div><span>03</span><div><b id="hTitle2" data-t="help3">Mind the ears!</b><p id="hDesc2" data-t="help3d">Buzzing near an ear rapidly raises suspicion. Some targets flee, some chase, and some wield electric rackets.</p></div></div><div><span>04</span><div><b id="hTitle3" data-t="help4">Fill your belly</b><p id="hDesc3" data-t="help4d">Collect the required mL, then challenge the boss in each of five stages.</p></div></div></div><button id="helpStart" class="primary" data-t="start">START MISSION</button></div></div>
+  <div id="result" class="overlay hidden"><div class="modal resultmodal"><div id="resultArt" class="result-art">✦</div><div class="eyebrow" id="resultKicker">MISSION UPDATE</div><h2 id="resultTitle">BUZZ OFF!</h2><p id="resultDesc"></p><div id="resultQuote" class="result-quote hidden"></div><p id="attemptInfo" class="attempt-info"></p><div class="results-grid"><div><span id="resultMetricLabel" data-t="blood">BLOOD COLLECTED</span><strong id="resultBlood">0.00 mL</strong></div><div><span data-t="stage">STAGE</span><strong id="resultStage">1 / 5</strong></div></div><div id="retryNote" class="retry-note hidden" data-t="retryNote">唔使由頭嚟過！本關重新開始，之前嘅進度同紀錄保留。</div>
+<section id="runRecord" class="run-record hidden" aria-label="Mission record">
+  <h3 data-t="records">全程戰績</h3><p class="record-note" data-t="recordsNote">包括所有失敗同成功嘅挑戰；時間只計實際遊玩。</p>
+  <div class="share-actions"><button class="primary" id="shareResults" data-t="shareResults">分享戰績</button><button class="share-copy" id="copyResults" data-t="copyResults">複製戰績及遊戲網址</button></div>
+  <div id="shareStatus" class="share-status" role="status" aria-live="polite"></div><div id="shareFallback" class="hidden"><textarea id="shareText" rows="7" readonly aria-label="Shareable results and game link"></textarea></div>
+  <div class="record-grid" id="recordGrid"></div>
+  <details class="record-details"><summary data-t="statStages">每關戰績</summary><div id="stageRecordList" class="stage-record-list"></div></details>
+  <details class="record-details"><summary id="extraRecordTitle">工具使用紀錄</summary><div id="extraRecordList" class="extra-record-list"></div></details>
+
+</section><button class="primary" id="resultBtn">TRY AGAIN</button><button class="secondary" id="menuBtn" data-t="mainMenu">Main menu</button></div></div>
+  <div id="pauseModal" class="overlay hidden"><div class="modal"><div class="eyebrow">BUZZ!</div><h2 data-t="paused">Paused</h2><button id="resume" class="primary" data-t="resume">Resume mission</button><button id="mobileSettingsPause" class="secondary mobile-settings-link" data-t="mobileSettings">手機操控</button><button class="secondary" id="quit" data-t="mainMenu">Main menu</button></div></div>
+  <div id="mobileSettings" class="overlay hidden"><div class="modal mobile-settings-modal"><button class="close" id="closeMobileSettings" aria-label="Close">×</button><h2 data-t="mobileSettings">手機操控</h2>
+    <h3 data-t="controlLayout">操控方式</h3>
+    <div class="layout-options" role="group" aria-label="Control style">
+      <button type="button" data-mobile-layout="joystick"><strong data-t="layoutJoystick">搖桿</strong><span data-t="layoutJoystickDesc">左手指控制方向，右手吸血／拍蚊</span></button>
+      <button type="button" data-mobile-layout="classic"><strong data-t="layoutClassic">經典方向鍵</strong><span data-t="layoutClassicDesc">原本四個方向掣</span></button>
+      <button type="button" data-mobile-layout="easy"><strong data-t="layoutEasy">輕觸操控</strong><span data-t="layoutEasyDesc">長按場景移動，無左手掣</span></button>
+    </div>
+    <h3 data-t="cameraZoom">鏡頭距離</h3><div class="settings-segment" role="group" aria-label="Camera distance"><button type="button" data-mobile-zoom="wide" data-t="zoomWide">廣角</button><button type="button" data-mobile-zoom="normal" data-t="zoomNormal">標準</button><button type="button" data-mobile-zoom="close" data-t="zoomClose">近鏡</button></div>
+    <h3 data-t="controlsOpacity">掣嘅透明度</h3><div class="settings-segment" role="group" aria-label="Control opacity"><button type="button" data-mobile-opacity="light" data-t="opacityLight">淡</button><button type="button" data-mobile-opacity="balanced" data-t="opacityBalanced">中</button><button type="button" data-mobile-opacity="solid" data-t="opacitySolid">實</button></div>
+    <p class="mobile-tip" data-t="mobileTip">手機橫放可以睇多啲場景。連撳兩下畫面或快速掃動就可以衝刺。</p><button id="doneMobileSettings" class="primary" data-t="doneSettings">完成</button>
+  </div></div>
+  <div id="error" class="overlay hidden"><div class="modal"><h2>3D graphics unavailable</h2><p>This game requires WebGL. Try a browser with hardware acceleration enabled.</p></div></div>
+</main>
+<script src="game.js"></script>
+</body>
+</html>

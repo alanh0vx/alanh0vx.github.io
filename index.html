@@ -328,6 +328,19 @@
                 setTimeout(() => os.closeWindow(windowId), 100);
             }
         });
+
+        os.registerApp({
+            id: 'buzz-mosquito',
+            name: 'BUZZ! Mosquito Mission',
+            icon: '🦟',
+            category: 'external',
+            isExternal: true,
+            url: 'buzz/index.html',
+            onLaunch(windowId) {
+                window.open(this.url, '_blank');
+                setTimeout(() => os.closeWindow(windowId), 100);
+            }
+        });
     </script>
 </body>
 </html>
