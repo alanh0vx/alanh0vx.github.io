@@ -1,27 +1,56 @@
 <!doctype html>
-<html lang="zh-HK"><head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#0e4938" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<title>港雀館｜香港麻雀</title>
-<meta name="description" content="一人對三位電腦的香港麻雀遊戲，支援上碰槓、食糊計番、補花與自動儲存，手機及電腦都玩得。" />
-<link rel="canonical" href="https://alanh0vx.github.io/hkmj/" />
-<link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-<meta property="og:title" content="港雀館｜香港麻雀" />
-<meta property="og:description" content="一人對三位電腦的香港麻雀遊戲，支援上碰槓、食糊計番、補花與自動儲存，手機及電腦都玩得。" />
-<meta property="og:type" content="website" />
-<meta property="og:url" content="https://alanh0vx.github.io/hkmj/" />
-<meta property="og:site_name" content="Alan's OS" />
-<meta property="og:locale" content="zh_HK" />
-<meta property="og:image" content="https://alanh0vx.github.io/hkmj/title.png" />
-<meta property="og:image:type" content="image/png" />
-<meta property="og:image:alt" content="港雀館香港麻雀：綠色牌枱上的麻雀牌與金色標題" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="港雀館｜香港麻雀" />
-<meta name="twitter:description" content="一人對三位電腦的香港麻雀遊戲，支援上碰槓、食糊計番、補花與自動儲存，手機及電腦都玩得。" />
-<meta name="twitter:image" content="https://alanh0vx.github.io/hkmj/title.png" />
-<meta name="twitter:image:alt" content="港雀館香港麻雀：綠色牌枱上的麻雀牌與金色標題" />
-  <script type="module" crossorigin src="./assets/index-BjOqEZbg.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DFkrWfcF.css">
-</head><body><div id="root"></div></body></html>
+<html lang="zh-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#153d31"><title>港雀館｜可愛3D港式麻雀</title>
+<meta name="description" content="隨時開枱！19位可愛動物牌友、十二生肖角色、港式麻雀房規、廣東話吹水同聲效，支援手機單人對局。">
+<link rel="canonical" href="https://alanh0vx.github.io/hkmj/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="港雀館">
+<meta property="og:locale" content="zh_HK">
+<meta property="og:title" content="港雀館｜可愛3D港式麻雀">
+<meta property="og:description" content="隨時開枱！19位可愛動物牌友、十二生肖角色、港式麻雀房規、廣東話吹水同聲效，支援手機單人對局。">
+<meta property="og:url" content="https://alanh0vx.github.io/hkmj/">
+<meta property="og:image" content="https://alanh0vx.github.io/hkmj/og-cover.jpg">
+<meta property="og:image:secure_url" content="https://alanh0vx.github.io/hkmj/og-cover.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="四位可愛動物牌友圍坐茶樓麻雀枱，港雀館遊戲封面。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="港雀館｜可愛3D港式麻雀">
+<meta name="twitter:description" content="隨時開枱！19位可愛動物牌友、十二生肖角色、港式麻雀房規、廣東話吹水同聲效，支援手機單人對局。">
+<meta name="twitter:image" content="https://alanh0vx.github.io/hkmj/og-cover.jpg">
+<meta name="twitter:image:alt" content="四位可愛動物牌友圍坐茶樓麻雀枱，港雀館遊戲封面。"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" type="image/svg+xml" href="./favicon.svg"><link rel="stylesheet" href="style.css"></head>
+<body><main class="app"><header class="topbar"><a class="brand" href="./"><div class="brandmark"><span>中</span></div><div><strong data-en="Mahjong Tea House">港雀館</strong><small data-en="HONG KONG MAHJONG">香港麻雀</small></div></a><div class="header-actions"><button id="language" class="iconbutton language" aria-label="切換語言">EN</button><button id="sound" class="iconbutton" title="開關音效" aria-label="開關音效" data-en-title="Toggle sound">🔇</button><button id="tiles" class="secondary" aria-label="牌譜" data-en-title="Tile guide" data-en="Tiles">牌譜</button><button id="rules" class="secondary" data-en="Rules">牌例</button><button id="settings" class="secondary" data-en="Settings">設定</button><button id="new" class="gold" data-en="New table">開新枱</button></div></header>
+<section class="main-layout">
+<div class="game-column"><div class="game-toolbar"><div class="round"><span class="wind" id="roundWind">東</span><div><b id="roundTitle">東一局</b><small id="dealer">莊家：你</small></div></div><div class="game-metrics"><div class="wall-remaining" title="牌牆剩餘牌數（包括未補花）" data-en-title="Tiles remaining in the wall, including flowers"><small data-en="Tiles left">剩餘牌</small><b id="wallCount">—</b></div><div><small><span data-en="Minimum">起糊</span></small><b id="minFan">3 <span>番</span></b></div><div><small><span data-en="Payment">玩法</span></small><b id="payment">半銃</b></div></div><button class="iconbutton history-btn" id="history" title="戰績" data-en-title="Match history">▤</button></div>
+<div class="scene"><div class="playfield" id="tableViewport">
+<div id="stage3d" class="stage-host" hidden aria-label="立體麻雀枱" data-en-title="Animated 3D mahjong table">
+  <canvas aria-hidden="true"></canvas>
+  <div class="stage-caption"><span class="mini-lantern">茶</span> <span data-en="Mahjong Tea House">港雀館</span></div>
+  <div class="world-label player-label" data-seat="0"><b></b><span></span></div>
+  <div class="world-label" data-seat="1"><b></b><span></span></div>
+  <div class="world-label" data-seat="2"><b></b><span></span></div>
+  <div class="world-label" data-seat="3"><b></b><span></span></div>
+  <div class="stage-last" hidden><img alt=""><div><strong></strong><small></small></div></div>
+</div>
+<div class="fallback-scene" id="fallbackScene"><div class="lantern l1"></div><div class="lantern l2"></div><div class="scene-label"><span>茶</span> <span data-en="GOOD LUCK">好手氣</span></div>
+<div class="table-frame"><div class="felt"><div class="felt-pattern"></div>
+<div class="wall-stack north" id="wallN"></div><div class="wall-stack east" id="wallE"></div><div class="wall-stack south" id="wallS"></div><div class="wall-stack west" id="wallW"></div>
+<div class="center-logo"><div>發</div><span data-en="Tea House">港雀館</span></div>
+<div id="river0" class="river river-bottom"></div><div id="river1" class="river river-right"></div><div id="river2" class="river river-top"></div><div id="river3" class="river river-left"></div>
+<div id="latest" class="latest"></div></div></div>
+<div id="seat2" class="seat seat-top"></div><div id="seat3" class="seat seat-left"></div><div id="seat1" class="seat seat-right"></div></div><div class="table-view-controls" role="group" aria-label="麻雀枱視角" data-en-title="Table camera">
+ <div class="table-zoom-group"><button type="button" id="tableZoomOut" title="縮小枱面" aria-label="縮小枱面" data-en-title="Zoom out table">−</button><button type="button" id="tableZoomReset" title="還原全枱視野" aria-label="還原全枱視野" data-en-title="Reset table zoom">1×</button><button type="button" id="tableZoomIn" title="放大枱面" aria-label="放大枱面" data-en-title="Zoom in table">＋</button></div>
+ <button type="button" id="viewMode" class="view-mode" title="切換視角" data-en-title="Switch camera angle" hidden>45°</button>
+</div>
+<div id="tableZoomHelp" class="table-zoom-help" hidden data-en="Drag to explore · Tap zoom to reset">拖動睇牌 · 撳倍數還原</div><div id="tableTalk" class="table-talk" role="status" aria-live="polite" hidden><div id="talkPortrait"></div><div><strong id="talkName"></strong><div id="talkText"></div></div></div></div>
+<section class="public-tray" aria-label="枱面牌" data-en-title="Public tiles">
+ <div class="public-head timeline-head"><div class="timeline-title"><b data-en="Discard order">出牌次序</b><small id="riverCount"></small></div><div class="public-tools"><button id="allPublic" title="查看四家花牌及副露" data-en-title="View each player's public tiles" data-en="Details">詳情</button><button id="riverZoom" type="button" class="river-zoom-btn" title="放大全部出牌次序" aria-label="放大全部出牌次序" data-en-title="Enlarge discard sequence" data-en="Enlarge">放大</button></div></div>
+ <div class="public-lane river-lane timeline-lane"><div id="trayRiver" class="public-tiles timeline-preview" role="list" aria-label="由早到遲" data-en-title="Oldest to newest"></div></div>
+ <div class="public-lane flower-lane"><b data-en="Flowers">花牌</b><div id="trayFlowers" class="public-tiles" role="list"></div></div>
+ </section><div class="player-dock"><div class="player-strip"><div id="you" class="you"></div><div class="player-public" id="public0"></div><div class="dock-tools"><button id="tableLog" class="hint-button compact-log" data-en="Log" title="牌局動態" data-en-title="Table log">動態</button><button id="handLayout" class="hint-button hand-toggle" title="切換手牌大小" data-en-title="Toggle large tiles">大牌</button><button id="hint" class="hint-button"><span data-en="Hint">提示</span></button></div></div><div id="handRail" class="hand-rail"><div id="hand" class="hand" aria-label="你嘅手牌" data-en-title="Your concealed hand"></div><div id="drawSlot" class="draw-slot" hidden></div></div><div class="turn-bar" id="turnBar"><div class="turn-copy"><span id="turnDot" class="turn-dot"></span><div id="claimTile" class="claim-tile" hidden></div><div><b id="turnText">到你喇</b><small id="turnSub">揀牌，再撳出牌。</small></div></div><div class="action-buttons" id="actions"></div></div></div>
+</div></div>
+<aside class="sidebar"><section class="side-panel"><div class="panel-header"><h2 data-en="Table mates">牌友</h2><button id="roster" class="link-button" data-en="Characters">揀角色</button></div><div id="mates"></div></section><section class="side-panel coach"><div class="panel-header"><h2 data-en="Coach">雀友提示</h2></div><div id="coachContent"><div class="coach-illustration">茶</div><p>需要提示？</p><small>只根據你嘅手牌同枱面牌提供提示。</small><button id="sideHint" class="secondary wide">分析手牌</button></div></section><section class="side-panel activity"><div class="panel-header"><h2 data-en="Table log">牌局動態</h2><small id="turnNumber"></small></div><div id="log"></div></section><div class="sidebar-footer"><span data-en="Play at your own pace">玩得開心</span></div></aside>
+</section></main>
+<dialog id="modal"><div class="modal-head"><div><h2 id="modalTitle"></h2><p id="modalSubtitle"></p></div><button class="close" id="closeModal" aria-label="關閉" data-en-title="Close dialog">×</button></div><div id="modalBody"></div></dialog>
+<div id="toast" role="status"></div>
+<script type="module" src="game.js"></script></body></html>
