@@ -561,3 +561,177 @@ dialog{max-height:calc(100dvh - 24px);overscroll-behavior:contain}
 @media(min-width:951px) and (max-height:760px){
  .hand-rail{--rack-max:49px}
 }
+
+/* Easy-read mode: prominent opt-in, larger controls, fewer choices on the
+   game screen, and the same underlying gameplay/save state. */
+.brand-row{display:flex;align-items:center;gap:12px;min-width:0;flex:none}
+.senior-mode-toggle{color:#ffe9b5;background:#2d5b48;border:2px solid #e4b96e;border-radius:10px;font-size:14px;font-weight:800;min-height:40px;padding:8px 13px;white-space:nowrap;box-shadow:0 2px 7px #071e1950}
+.senior-mode-toggle[aria-pressed="true"]{color:#3b2b17;background:linear-gradient(#ffe4a8,#e4b46d);border-color:#fff1ba;box-shadow:0 2px 0 #9c7139}
+.more-menu-button{display:none}
+.more-options-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.more-options-grid button{min-height:55px;padding:12px 10px;background:#e8dec1;border:1px solid #b9b393;color:#2d4e3d;border-radius:10px;font-size:17px;line-height:1.25;text-align:center;white-space:normal}
+.more-options-grid button:hover{background:#dbd6b5}
+.senior-mode .main-layout{display:flex;flex-direction:column;gap:0}
+.senior-mode .game-column{flex:1}
+.senior-mode .sidebar{display:none}
+.senior-mode .header-actions{display:flex;width:auto;justify-content:flex-end;gap:7px}
+.senior-mode .header-actions button{display:none}
+.senior-mode .header-actions #new,.senior-mode .header-actions #moreMenu{display:block;width:auto;min-width:78px;min-height:46px;font-size:18px;white-space:normal;padding:8px 15px}
+.senior-mode .senior-mode-toggle{min-height:46px;font-size:17px;padding:7px 11px}
+.senior-mode #history,.senior-mode .payment-metric,.senior-mode #allPublic,.senior-mode #tableLog,.senior-mode #handLayout{display:none}
+.senior-mode .game-toolbar{min-height:58px;height:58px;padding:5px 12px;gap:7px}
+.senior-mode .game-metrics{gap:8px}
+.senior-mode .game-metrics small,.senior-mode .game-toolbar .round small{font-size:14px;color:#dce8cd}
+.senior-mode .game-metrics b,.senior-mode .game-toolbar .game-metrics b{font-size:23px;font-weight:850}
+.senior-mode .game-metrics .wall-unit{font-size:12px}
+.senior-mode .round b{font-size:18px}
+.senior-mode .wind{font-size:24px;padding:3px 9px}
+.senior-mode .you b{font-size:17px;line-height:1.18;white-space:normal}
+.senior-mode .you small{font-size:14px;line-height:1.2;color:#dce9d5}
+.senior-mode .dock-tools #hint{font-size:17px;min-height:43px;padding:7px 13px;color:#ffe9ae;border-color:#e1be7860}
+.senior-mode .player-strip{min-height:43px;margin:0 0 4px}
+.senior-mode .you .portrait{width:39px;height:39px}
+.senior-mode .player-dock{order:1;padding:6px 9px 9px}
+.senior-mode .public-tray{order:2;padding:5px 9px 7px}
+.senior-mode .hand-rail{--rack-max:78px;--rack-gap:5px;--rack-separation:8px}
+.senior-mode .hand-rail .tile.selected{outline:3px solid #ffd573;outline-offset:1px;box-shadow:0 0 15px #ffe49299,0 3px 0 #8c6a2b;transform:translateY(-5px)}
+.senior-mode .hand-rail .draw-slot .tile{box-shadow:0 0 0 2px #efc36b,0 3px 0 #8b622e}
+.senior-mode .draw-label{font-size:15px;color:#ffe09a}
+.senior-mode .turn-bar{padding-top:6px;border-top-color:#92aa8d78;min-height:0;gap:8px}
+.senior-mode .turn-copy b{font-size:20px;line-height:1.2;color:#fff0c2}
+.senior-mode .turn-copy small{font-size:15px;line-height:1.3;color:#e0ead6}
+.senior-mode .turn-dot{width:12px;height:12px}
+.senior-mode .action-buttons button{font-size:20px;font-weight:850;min-height:50px;padding:8px 14px;border-radius:9px;line-height:1.18;white-space:normal}
+.senior-mode .action-buttons .gold{min-width:125px}
+.senior-mode .action-buttons .win{background:#e6b24f;color:#36280c;box-shadow:0 2px 0 #976823}
+.senior-mode .action-buttons .pass{background:#477d5c;color:#fff6dc;border:2px solid #b8d6a8}
+.senior-mode .action-buttons button:disabled{opacity:.52}
+.senior-mode .claim-pending .claim-tile .tile{width:40px;height:55px}
+.senior-mode .timeline-title>b{font-size:17px}
+.senior-mode .timeline-title>small{font-size:13px;color:#d3e4c8}
+.senior-mode .public-tools #riverZoom{font-size:17px;min-height:40px;padding:6px 15px}
+.senior-mode .flower-lane>b{font-size:15px}
+.senior-mode .flower-lane .public-tiles .tile{width:min(31px,calc((100% - (var(--public-count,8) - 1)*3px)/var(--public-count,8)));max-width:none}
+.senior-mode .timeline-preview{grid-template-columns:repeat(16,minmax(0,43px))}
+.senior-mode .world-label b{font-size:15px}
+.senior-mode .world-label span{font-size:13px}
+.senior-mode .table-view-controls button{min-height:40px;min-width:39px;font-size:18px}
+.senior-mode .table-view-controls #tableZoomReset,.senior-mode .table-view-controls .view-mode{font-size:15px}
+.senior-mode .table-zoom-help{font-size:14px}
+.senior-mode #talkName{font-size:13px}
+.senior-mode #talkText{font-size:16px}
+.senior-mode .table-talk{max-width:min(340px,65%)}
+.senior-dialog .modal-head h2{font-size:25px}
+.senior-dialog .modal-head p,.senior-dialog .modal-body p,.senior-dialog p,.senior-dialog label,.senior-dialog .form-row small{font-size:16px;line-height:1.5}
+.senior-dialog .modal-head .close{width:46px;height:46px;font-size:29px}
+.senior-dialog button:not(.tile):not(.public-zoom-tile):not(.roster-card){min-height:44px;font-size:17px}
+.senior-dialog .modal-button{min-height:52px}
+.senior-dialog .zoom-seats button{font-size:15px}
+.senior-dialog .legacy-history-note{font-size:15px}
+
+@media(max-width:950px){
+ .brand-row{gap:6px}
+ .senior-mode .topbar{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:5px}
+ .senior-mode .brand-row{width:auto;min-width:0}
+ .senior-mode .brand-row .brand{display:none}
+ .senior-mode .header-actions{flex:1 1 auto;min-width:0;gap:5px}
+ .senior-mode .header-actions #new,.senior-mode .header-actions #moreMenu{min-width:0;min-height:44px;padding:7px 10px;font-size:16px}
+ .senior-mode .senior-mode-toggle{font-size:16px;min-height:44px;padding:6px 8px}
+ .senior-mode .player-dock{padding:4px 6px 6px}
+ .senior-mode .player-strip{margin-bottom:2px;min-height:40px}
+ .senior-mode .playfield{min-height:0}
+ .senior-mode .game-toolbar{height:53px;min-height:53px;padding:4px 7px}
+ .senior-mode .game-metrics{gap:5px}
+ .senior-mode .game-metrics small,.senior-mode .game-toolbar .round small{font-size:12px}
+ .senior-mode .game-metrics b,.senior-mode .game-toolbar .game-metrics b{font-size:20px}
+ .senior-mode .round b{font-size:16px}
+ .senior-mode .wind{font-size:22px;padding:3px 7px}
+ .senior-mode .you b{font-size:15px}
+ .senior-mode .you small{font-size:13px}
+ .senior-mode .dock-tools #hint{min-height:42px;font-size:15px;padding:6px 11px}
+ .senior-mode .player-public{height:28px}
+ .senior-mode .player-public:empty{display:none}
+ .senior-mode .player-public .tile{height:28px;width:clamp(10px,calc((100cqw - 36px)/var(--public-own-count,1)),20px)}
+ /* A seven-wide grid INCLUDING the draw, not seven plus one.
+    Both hands share the same tracks; draw remains the last visible tile. */
+ .senior-mode .hand-rail,.senior-mode .hand-rail.has-draw,.senior-mode .hand-rail.large-rack{
+  --rack-max:55px;--rack-gap:4px;
+  grid-template-columns:repeat(var(--rack-senior-cols,7),minmax(0,var(--rack-max)));
+  column-gap:var(--rack-gap);row-gap:12px;justify-content:center;align-items:end;padding:10px 1px 5px;position:relative
+ }
+ .senior-mode .hand-rail .hand,.senior-mode .hand-rail .hand.mobile-large,.senior-mode .hand-rail .hand:not(.mobile-large){display:contents}
+ .senior-mode .hand-rail .draw-slot:not([hidden]){display:contents}
+ .senior-mode .hand-rail .draw-slot::before,.senior-mode .hand-rail .draw-label{display:none}
+ .senior-mode .hand-rail .hand .tile,.senior-mode .hand-rail .hand.mobile-large .tile,.senior-mode .hand-rail .draw-slot .tile{width:100%;height:auto;max-width:none;min-height:0;aspect-ratio:.72;border-bottom-width:5px;border-radius:5px;padding:0}
+ .senior-mode .hand-rail .draw-slot .tile{overflow:visible;border:2px solid #f6ce73;border-bottom:5px solid #88aa73}
+ .senior-mode .hand-rail .draw-slot .tile::before{content:attr(data-draw-label);position:absolute;top:-12px;left:50%;transform:translateX(-50%);color:#ffdf92;background:#173c2e;font-size:10px;line-height:12px;white-space:nowrap;border-radius:3px;padding:0 3px;z-index:3}
+ .senior-mode .turn-bar{display:flex;flex-wrap:wrap;gap:5px;padding:3px 0 0}
+ .senior-mode .turn-copy{flex:1 1 125px}
+ .senior-mode .turn-copy b{font-size:17px}
+ .senior-mode .turn-copy small{font-size:13px}
+ .senior-mode .action-buttons{flex:1 1 130px;gap:5px}
+ .senior-mode .action-buttons button{font-size:18px;min-height:46px;padding:6px 10px}
+ .senior-mode .action-buttons .gold{min-width:92px}
+ .senior-mode .claim-pending .action-buttons{flex:1 1 100%}
+ .senior-mode .claim-pending .turn-copy{flex:1 1 100%}
+ .senior-mode .claim-pending .claim-tile .tile{width:29px;height:40px}
+ .senior-mode .public-tray{padding:3px 7px 5px}
+ .senior-mode .timeline-title{gap:6px}
+ .senior-mode .timeline-title>b{font-size:15px}
+ .senior-mode .timeline-title>small{font-size:12px}
+ .senior-mode .public-tools #riverZoom{min-height:35px;font-size:15px;padding:4px 10px}
+ .senior-mode .timeline-preview{grid-template-columns:repeat(8,minmax(0,37px));gap:3px;padding:3px 1px}
+ .senior-mode .timeline-preview .older-preview{display:none}
+ .senior-mode .flower-lane>b{font-size:13px}
+ .senior-mode .flower-lane .public-tiles .tile{max-width:27px}
+ .senior-mode .table-view-controls button{min-height:35px;min-width:34px;font-size:17px}
+ .senior-mode .table-view-controls #tableZoomReset,.senior-mode .table-view-controls .view-mode{font-size:13px}
+ .senior-mode .world-label b{font-size:12px}.senior-mode .world-label span{font-size:11px}
+ .senior-mode .table-talk{max-width:min(230px,65%)}
+ .senior-mode #talkText{font-size:14px}.senior-mode #talkName{font-size:11px}
+}
+@media(max-width:760px) and (orientation:portrait){
+ .topbar{flex-direction:column;align-items:stretch}
+ .brand-row{width:100%;justify-content:space-between}
+ .brand-row .senior-mode-toggle{font-size:14px;min-height:33px;padding:4px 10px}
+ .senior-mode .brand-row .senior-mode-toggle{font-size:15px;min-height:44px;padding:6px 8px}
+}
+@media(max-width:570px) and (max-height:680px){
+ .brand-row .brand{display:flex}
+ .brand-row .brandmark{display:none}
+ .brand-row .brand small{display:none}
+ .brand-row .brand strong{font-size:15px}
+ .senior-mode .brand-row .brand{display:none}
+ .senior-mode .hand-rail,.senior-mode .hand-rail.has-draw,.senior-mode .hand-rail.large-rack{--rack-max:43px;--rack-gap:3px;row-gap:10px;padding-top:9px}
+ .senior-mode .player-public{height:23px}
+ .senior-mode .player-public .tile{height:23px;width:clamp(9px,calc((100cqw - 36px)/var(--public-own-count,1)),16px)}
+ .senior-mode .timeline-preview{grid-template-columns:repeat(8,minmax(0,32px))}
+ .senior-mode .flower-lane .public-tiles .tile{max-width:23px}
+ .senior-mode .claim-pending .turn-copy b{font-size:16px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ .senior-mode .game-toolbar{height:42px;min-height:42px}
+ .senior-mode .game-metrics b,.senior-mode .game-toolbar .game-metrics b{font-size:18px}
+ .senior-mode .topbar{gap:4px}
+ .senior-mode .senior-mode-toggle,.senior-mode .header-actions #new,.senior-mode .header-actions #moreMenu{min-height:36px;font-size:15px;padding:4px 10px}
+ .senior-mode .hand-rail,.senior-mode .hand-rail.has-draw,.senior-mode .hand-rail.large-rack{--rack-max:36px;--rack-gap:3px;row-gap:10px;padding:9px 0 2px}
+ .senior-mode .action-buttons button{min-height:42px;font-size:16px;padding:4px 8px}
+ .senior-mode .turn-copy b{font-size:15px}.senior-mode .turn-copy small{font-size:12px}
+ .senior-mode .player-strip{min-height:34px}
+ .senior-mode .you .portrait{width:30px;height:30px}
+ .senior-mode .player-public{height:20px}.senior-mode .player-public .tile{height:20px;max-width:15px}
+ .senior-mode .timeline-preview{grid-template-columns:repeat(8,minmax(0,27px))}
+ .senior-mode .flower-lane .public-tiles .tile{max-width:21px}
+ .senior-mode .public-tools #riverZoom{min-height:30px}
+}
+@media(min-width:951px) and (max-height:760px){.senior-mode .hand-rail{--rack-max:60px}}
+/* Very short embedded phone screens: prioritise the pending claim buttons
+   and enlarged hand when space is tight; the full river remains one tap away. */
+@media(max-width:570px) and (max-height:540px) and (orientation:portrait){
+ .senior-mode .game-toolbar{height:46px;min-height:46px}
+ .senior-mode .hand-rail,.senior-mode .hand-rail.has-draw,.senior-mode .hand-rail.large-rack{--rack-max:37px;row-gap:9px}
+ .senior-mode .scene:has(.claim-pending) .flower-lane{display:none}
+ .senior-mode .scene:has(.claim-pending) .timeline-preview{display:none}
+ .senior-mode .scene:has(.claim-pending) .public-tray{padding-bottom:2px}
+ .senior-mode .claim-pending .action-buttons button{min-height:44px;font-size:16px}
+}

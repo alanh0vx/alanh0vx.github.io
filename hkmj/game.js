@@ -45,9 +45,41 @@ function initTableView(){
 }
 function stageUnavailable(){stage=null;$('viewMode').hidden=true;applyTableView(tableView)}
 
-let mobileLarge=read('hk-tea-large-hand-v3',false);
+let mobileLarge=read('hk-tea-large-hand-v3',false),seniorMode=read('hk-tea-senior-mode',false)===true;
+function applySeniorMode(value,remember=true){
+ seniorMode=!!value;
+ $('gameApp').classList.toggle('senior-mode',seniorMode);
+ $('modal').classList.toggle('senior-dialog',seniorMode);
+ const button=$('seniorMode');
+ button.textContent=seniorMode?tr('退出長者模式','Exit senior mode'):tr('長者模式','Senior mode');
+ button.setAttribute('aria-pressed',String(seniorMode));button.setAttribute('aria-label',button.textContent);
+ button.title=button.textContent;
+ if(remember){save('hk-tea-senior-mode',seniorMode);render()}
+}
+function initSeniorMode(){
+ $('seniorMode').onclick=()=>applySeniorMode(!seniorMode);
+ $('moreMenu').onclick=showMoreMenu;
+ applySeniorMode(seniorMode,false);
+}
+function showMoreMenu(){
+ const choices=[
+ ['moreSettings',tr('設定','Settings'),'settings'],
+ ['moreRoster',tr('揀角色','Characters'),'roster'],
+ ['moreRules',tr('牌例','Rules'),'rules'],
+ ['moreTiles',tr('認牌','Tile guide'),'tiles'],
+ ['morePublic',tr('枱面花牌及副露','Public tiles'),'allPublic'],
+ ['moreHistory',tr('戰績','Match history'),'history'],
+ ['moreLog',tr('牌局動態','Table log'),'tableLog'],
+ ['moreSound',sound?tr('關閉聲效','Mute sound'):tr('開啟聲效','Enable sound'),'sound'],
+ ['moreLanguage',tr('切換英文','Switch to Chinese'),'language']
+ ];
+ openModal('more',tr('更多功能','More options'),'',`<div class="more-options-grid">${choices.map(([id,label])=>`<button id="${id}" type="button">${esc(label)}</button>`).join('')}</div><div class="modal-footer"><button id="moreDone" class="modal-button">${tr('返回牌局','Back to game')}</button></div>`);
+ for(let [id,,target] of choices)$(id).onclick=()=>{ $(target).onclick();if(target==='sound')showMoreMenu() };
+ $('moreDone').onclick=()=>closeModal();
+}
+
 function face(t){return `<img class="tile-art" src="${tileURL(t)}" alt="" draggable="false">`}
-function tile(t,cls='',btn=false,idx=-1){let tag=btn?'button':'span';return `<${tag} class="tile ${cls}" title="${esc(tileName(t))}" ${btn?`data-index="${idx}" aria-label="${tr('選擇','Select ')}${esc(tileName(t))}" aria-pressed="${selected===idx}"`:''}><span class="face">${face(t)}</span></${tag}>`}
+function tile(t,cls='',btn=false,idx=-1){let tag=btn?'button':'span',drawn=cls.split(/\s+/).includes('drawn');return `<${tag} class="tile ${cls}" title="${esc(tileName(t))}" ${drawn?`data-draw-label="${tr('新摸','Drawn')}"`:''} ${btn?`data-index="${idx}" aria-label="${drawn?tr('新摸，','New draw, '):''}${tr('選擇','Select ')}${esc(tileName(t))}" aria-pressed="${selected===idx}"`:''}><span class="face">${face(t)}</span></${tag}>`}
 const species=E.NPCS.map(p=>p.avatar);
 const speciesEmoji=Object.fromEntries(E.NPCS.map(p=>[p.emoji,p.avatar]));
 const zodiacOrder=['rat','cow','tiger','rabbit','dragon','snake','horse','goat','monkey','rooster','dog','pig'];
@@ -132,11 +164,11 @@ function render(){
  $('drawSlot').hidden=!view.drawn;
  $('drawSlot').innerHTML=view.drawn?`<span class="draw-label">${tr('新摸','Drawn')}</span>${makeTile(view.drawn,true)}`:'';
  const mainCount=Math.max(1,view.main.length);
- $('handRail').style.cssText='--rack-main:'+mainCount+';--rack-large-cols:'+Math.min(mainCount,7);
+ $('handRail').style.cssText='--rack-main:'+mainCount+';--rack-large-cols:'+Math.min(mainCount,7)+';--rack-senior-cols:'+Math.min(7,Math.max(1,view.main.length+(view.drawn?1:0)));
  $('handRail').classList.toggle('has-draw',!!view.drawn);
- $('handRail').classList.toggle('large-rack',mobileLarge);
+ $('handRail').classList.toggle('large-rack',!!(mobileLarge||seniorMode));
  for(let el of [$('hand'),$('drawSlot')])el.querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.index);playSound('tap');render()});
- $('hand').classList.toggle('mobile-large',mobileLarge);
+ $('hand').classList.toggle('mobile-large',!!(mobileLarge||seniorMode));
  $('handLayout').textContent=mobileLarge?tr('單排','Single row'):tr('大牌','Large tiles');
  $('handLayout').setAttribute('aria-label',mobileLarge?tr('切換單排','Switch to compact single row'):tr('切換大牌','Switch to large two-row hand'));
  try{stage?.update(s,selected)}catch(err){console.warn('3D stage fallback:',err);document.querySelector('.scene').classList.remove('is-3d');$('stage3d').hidden=true;stage?.dispose();stageUnavailable()}
@@ -276,7 +308,7 @@ function showHistory(){openModal('history',tr('戰績','Match history'),tr('戰�
 $('tableLog').onclick=()=>openModal('tableLog',tr('牌局動態','Table log'),tr('今局出牌及叫牌紀錄。','Discards and claims in the current hand.'),s.events.filter(e=>e.type!=='drawTile').map(e=>`<div class="log-line">${esc(eventText(e,s.players))}</div>`).join('')||'<p>—</p>');
 $('allPublic').onclick=showPublic;$('riverZoom').onclick=()=>showRiverZoom();$('tiles').onclick=showTiles;$('handLayout').onclick=()=>{mobileLarge=!mobileLarge;save('hk-tea-large-hand-v3',mobileLarge);render()};
 $('rules').onclick=showRules;$('settings').onclick=showSettings;$('new').onclick=()=>showRoster(true);$('roster').onclick=()=>showRoster(false);$('history').onclick=showHistory;$('hint').onclick=showHint;$('sideHint').onclick=showHint;$('sound').onclick=()=>{sound=!sound;save('hk-tea-sound',sound);sfx.setEnabled(sound).then(ready=>{if(ready&&sound)sfx.play('tap')});render()};window.addEventListener('pointerdown',()=>{if(sound)sfx.unlock()},{passive:true});window.addEventListener('keydown',e=>{if($('modal').open)return;if(e.key==='Enter'&&s.phase==='discard'&&s.turn===0&&selected!==null){$('actions').querySelector('.gold')?.click()}});
-localizeStatic();initTableView();$('language').textContent=tr('EN','中');$('language').title=tr('切換英文','Switch to Chinese');$('language').setAttribute('aria-label',$('language').title);$('language').onclick=()=>{save('hk-tea-language',lang==='en'?'zh-HK':'en');location.reload()};resetCoach();update();if(s.events.length&&s.events.every(e=>e.type==='flower'||e.type==='dealer'))welcomeTalk();
+localizeStatic();initSeniorMode();initTableView();$('language').textContent=tr('EN','中');$('language').title=tr('切換英文','Switch to Chinese');$('language').setAttribute('aria-label',$('language').title);$('language').onclick=()=>{save('hk-tea-language',lang==='en'?'zh-HK':'en');location.reload()};resetCoach();update();if(s.events.length&&s.events.every(e=>e.type==='flower'||e.type==='dealer'))welcomeTalk();
 
 // A true WebGL scene augments the accessible HTML game, but the 2D game continues if WebGL is unavailable.
 import('./stage3d.js').then(({createStage})=>{
