@@ -1,37 +1,75 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-    <title>打小人</title>
-    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
-    <style id="expo-reset">
-      /* These styles make the body full-height */
-      html,
-      body {
-        height: 100%;
-      }
-      /* These styles disable body scrolling if you are using <ScrollView> */
-      body {
-        overflow: hidden;
-      }
-      /* These styles make the root element full-height */
-      #root {
-        display: flex;
-        height: 100%;
-        flex: 1;
-      }
-    </style>
-  <link rel="icon" href="/villainhitting/favicon.ico" /></head>
-
-  <body>
-    <!-- Use static rendering with Expo Router to support running without JavaScript. -->
-    <noscript>
-      You need to enable JavaScript to run this app.
-    </noscript>
-    <!-- The root element for your Expo app. -->
-    <div id="root"></div>
-  <script src="/villainhitting/_expo/static/js/web/entry-0f78d2448999b4be3bbc56221fcbaf61.js" defer></script>
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16191e"><title>打小人 · 儀式遊戲</title>
+<link rel="stylesheet" href="style.css?v=24">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" id="home" aria-label="Villain Hitting home"><span class="seal">打<br>小人</span><span><strong id="brandTitle">打小人</strong><small id="brandSub">VILLAIN HITTING</small></span></a>
+  <div class="location"><span class="location-dot"></span><span data-t="location">CANAL ROAD FLYOVER, HONG KONG</span></div>
+  <nav class="top-actions"><button class="audio-btn" id="sound" title="開啟音效" aria-label="音效" aria-pressed="false"><span>音效</span><b>關</b></button><button class="audio-btn" id="music" title="開啟背景音樂" aria-label="背景音樂" aria-pressed="false"><span>音樂</span><b>關</b></button><button class="icon-btn" id="help" title="How to play" aria-label="How to play">?</button><button class="lang" id="language">English</button></nav>
+</header>
+<div class="shell">
+  <nav id="progress" class="progress" aria-label="Ceremony progress"></nav>
+  <main class="game">
+    <section class="arena-wrap" aria-label="Ritual arena">
+      <div id="arena" class="arena">
+        <div class="scene-bg"></div><div class="atmosphere" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="vignette"></div><div id="skillBackdrop" class="skill-backdrop" aria-hidden="true" hidden><i></i><b class="cine-charge"></b></div>
+        <div class="scene-top">
+          <div><div class="eyebrow" id="arenaKicker">CEREMONY · PHASE 1</div><h1 id="arenaTitle">Invite the deities</h1><p id="arenaSub">A little luck goes a long way.</p></div>
+          <div class="round-pill" id="roundPill"><i></i> RITUAL READY</div>
+        </div>
+        <div class="incense" aria-hidden="true"><i></i><i></i><i></i><b></b><b></b><b></b></div>
+        <div class="granny-shadow" aria-hidden="true"></div>
+        <img class="brick-stack" id="brickStack" src="action/low-brick-stack.webp" alt="" draggable="false" aria-hidden="true">
+        <div class="granny-actor" id="grannyActor" data-pose="idle" aria-hidden="true">
+          <div class="granny-aura"></div><img id="grannyPose" src="action/hitter-lin-seated-0.webp" alt="" draggable="false">
+          <div class="weapon-pivot" id="weaponPivot"><img id="heldWeapon" src="action/weapon-0.webp" alt="" draggable="false"></div>
+        </div>
+        <div id="paperSpace" class="paper-space" role="button" tabindex="-1" aria-label="直接點擊紙小人" hidden>
+          <div id="effigy" class="effigy">
+            <div id="paperPlane" class="paper-plane"><img class="paper-doll-art" src="action/paper-effigy.webp" alt="" draggable="false"><div class="paper-face"><div class="face-frame" id="faceFrame"><img id="effigyFace" alt="Selected caricature" src=""><img id="emotionSprite" alt="" aria-hidden="true" hidden><canvas id="faceReaction" width="300" height="300" aria-hidden="true" hidden></canvas></div></div><div class="paper-marks" id="paperMarks"></div></div>
+          </div>
+          <span id="paperName" class="effigy-name">BAD LUCK</span><div id="faceMood" class="face-mood" aria-live="polite" hidden></div>
+        </div>
+        <button id="targetZoomToggle" class="target-zoom-toggle" type="button" aria-expanded="false" aria-controls="targetZoom" hidden>放大瞄準</button>
+        <div id="targetReticle" class="target-reticle" aria-hidden="true" hidden><i></i><span id="targetReticleLabel"></span></div>
+        <div id="targetZoom" class="target-zoom" hidden>
+          <div class="target-zoom-header"><strong id="targetZoomTitle">點紙小人部位</strong><button id="targetZoomClose" type="button" aria-label="關閉">×</button></div>
+          <div class="target-zoom-body"><div id="targetZoomPaper" class="target-zoom-paper" role="button" tabindex="0" aria-label="點擊紙小人部位以攻擊"><img class="zoom-doll-art" src="action/paper-effigy.webp" alt="" draggable="false"><div class="zoom-paper-face"><img id="zoomFace" src="portraits/villain-0.webp" alt="" draggable="false"></div><span id="zoomTargetMarker" class="zoom-target-marker" hidden></span></div></div>
+        </div>
+        <div id="ritualVisual" class="ritual-visual" data-prop="0"><img id="ritualProp" src="action/ritual-0.webp" alt="" draggable="false"><div id="divinationPair" class="divination-pair" hidden aria-hidden="true"><div class="cup-shell" id="cupA" data-face="convex"><div class="cup-block"><i class="cup-face convex"></i><i class="cup-face flat"></i></div></div><div class="cup-shell" id="cupB" data-face="flat"><div class="cup-block"><i class="cup-face convex"></i><i class="cup-face flat"></i></div></div></div></div><img id="ritualOffering" class="ritual-offering" src="action/ritual-2.webp" alt="" draggable="false" hidden>
+        <div id="skillCutin" class="skill-cutin" aria-hidden="true" hidden><img id="skillPortrait" src="action/cutin-lin-seated.webp" alt="" draggable="false"><div><small id="skillKicker"></small><strong id="skillName"></strong></div></div>
+        <div id="skillImpact" class="skill-impact" aria-hidden="true" hidden><i class="cine-beam"></i><i class="cine-crescent"></i><i class="cine-ring ring-one"></i><i class="cine-ring ring-two"></i><i class="cine-slash slash-one"></i><i class="cine-slash slash-two"></i><i class="cine-star"></i><div id="skillParticles" class="cine-particles"></div></div>
+        <div id="arenaAction" class="arena-action" hidden><span id="actionLabel"></span><b id="comboLabel"></b></div>
+        <div id="koSpotlight" class="ko-spotlight" aria-hidden="true"></div>
+        <img id="koPaper" class="ko-paper" src="action/ko-paper.webp" alt="" draggable="false" hidden>
+        <div id="koDebris" class="ko-debris" aria-hidden="true" hidden></div>
+        <div id="koBanner" class="ko-banner" aria-live="polite" hidden>K.O.!</div>
+        <div id="koResult" class="ko-result" aria-live="polite" hidden><strong id="koResultTitle">YOU WIN!</strong><span id="koResultText"></span></div>
+        <div id="strikeTrail" class="strike-trail" aria-hidden="true"></div><div id="impactStar" class="impact-star" aria-hidden="true"></div><div id="shockwave" class="shockwave" aria-hidden="true"></div><div id="ritualFX" class="ritual-fx" aria-hidden="true"></div>
+        <div id="burst" class="burst" aria-hidden="true"></div><div id="flytext" class="flytext" aria-live="polite"></div>
+        <div class="scene-caption"><span class="caption-seal">福</span><div><strong id="grannyLabel">GRANNY LIN</strong><span id="hitZoneLabel" class="hit-zone-label" hidden></span><p id="grannySpeech" aria-live="polite">Light the incense and leave your troubles behind.</p></div></div>
+        <div class="arena-footer"><span>◈ <span data-t="symbolic">SYMBOLIC PAPER-EFFIGY RITUAL</span></span><span id="scenePhase">01 / 08</span></div>
+      </div>
+      <div id="chantRail" class="chant-rail" data-placement="rail" hidden><span id="chantRailHint">直接點擊紙小人出招</span><div id="chantBubble" class="chant-bubble" data-placement="rail" role="status" aria-live="polite" aria-atomic="true" hidden><p><span id="chantBubbleOpening"></span><strong id="chantBubblePunchline"></strong></p></div></div>
+      <div class="battle-hud" id="battleHud">
+        <div class="stat-group stamina-stat"><div class="meter-heading"><div class="hud-portrait hud-granny"><img id="hitterHudFace" src="action/hitter-lin-seated-portrait.webp" alt=""></div><div class="meter-main"><div class="stat-label"><span id="hitterStaminaLabel">林婆婆體力</span><b id="staminaText">100 / 100</b></div><div class="bar stamina" id="staminaMeter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-label="阿婆體力"><i id="staminaBar" style="width:100%"></i></div></div></div><div class="charge-group"><span data-t="charge">必殺集氣</span><div class="charges" id="charges"><i></i><i></i><i></i></div><b id="chargeText">0/3</b></div></div>
+        <div class="hud-turn"><span id="hudTurnLabel">回合</span><b id="hudTurnNum">01</b></div>
+        <div class="stat-group hp-stat"><div class="meter-heading"><div class="meter-main"><div class="stat-label"><span id="hpLabel">小人生命</span><b id="hpText">—</b></div><div class="bar health" id="healthMeter" role="progressbar" aria-valuemin="0" aria-valuemax="1600" aria-valuenow="0" aria-label="小人生命"><i id="healthTrail" style="width:0%"></i><i id="healthBar" style="width:0%"></i></div></div><div class="hud-portrait"><img id="hudFace" src="portraits/villain-0.webp" alt=""></div></div><div class="hud-name" id="hudName"></div></div>
+      </div>
+      <section class="log-card"><div class="log-title"><span class="log-icon">✦</span><strong data-t="journal">RITUAL JOURNAL</strong><span id="logCount">1</span></div><div id="log" aria-live="polite"></div></section>
+    </section>
+    <aside class="control" id="control"></aside>
+  </main>
+  <footer><span>打小人 <span class="footer-dot">·</span> <span data-t="footer">Inspired by Hong Kong's folk tradition</span></span><span id="best">✦ <span data-t="completed">CEREMONIES COMPLETED</span> <b>0</b></span></footer>
+</div>
+<input id="file" type="file" accept="image/*" hidden><input id="camera" type="file" accept="image/*" capture="user" hidden>
+<dialog id="modal"><div class="modal-top"><h2 id="modalTitle"></h2><button id="closeModal" class="icon-btn" aria-label="Close">×</button></div><div id="modalBody"></div></dialog>
+<div id="mobileDock" class="mobile-dock" hidden></div><div id="toast" role="status"></div>
+<audio id="bgm" src="audio/battle-lin.mp3" loop preload="none"></audio>
+<script src="game.js?v=24"></script>
 </body>
 </html>
