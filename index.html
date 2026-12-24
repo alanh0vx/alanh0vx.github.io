@@ -341,6 +341,19 @@
                 setTimeout(() => os.closeWindow(windowId), 100);
             }
         });
+
+        os.registerApp({
+            id: 'santa-mission',
+            name: 'Santa Mission',
+            icon: '🎅',
+            category: 'external',
+            isExternal: true,
+            url: 'santa-mission/index.html',
+            onLaunch(windowId) {
+                window.open(this.url, '_blank');
+                setTimeout(() => os.closeWindow(windowId), 100);
+            }
+        });
     </script>
 </body>
 </html>

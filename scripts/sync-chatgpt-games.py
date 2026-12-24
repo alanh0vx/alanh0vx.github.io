@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Sync the self-hosted copies of the games whose source of truth is a
-ChatGPT-hosted site (*.chatgpt.site). See chatgpt_ref_game.md.
+"""Sync the self-hosted copies of the games whose source of truth lives
+elsewhere: ChatGPT-hosted sites (*.chatgpt.site, fetched over HTTP) and Claude
+artifacts (not fetchable over HTTP; exported to a folder first and passed with
+--from). See chatgpt_ref_game.md.
 
     python3 scripts/sync-chatgpt-games.py                 # check all, write nothing
     python3 scripts/sync-chatgpt-games.py villainhitting  # check one
     python3 scripts/sync-chatgpt-games.py --apply         # write changes into the repo
     python3 scripts/sync-chatgpt-games.py --apply --prune # ...and delete files upstream dropped
+    python3 scripts/sync-chatgpt-games.py santa-mission --from <export-dir> [--apply]
+                                                          # Claude artifact, from exported files
 
 Exit code: 0 = in sync (or applied), 1 = differences found in check mode, 2 = error.
 Stdlib only. The script never commits or pushes.
@@ -85,7 +89,9 @@ def villain_dynamic(texts):
 
 
 # dir -> config
-#   upstream:    origin of the ChatGPT-hosted source of truth
+#   upstream:    origin of the ChatGPT-hosted source of truth, or
+#   artifact:    URL of the Claude artifact that is the source of truth; these
+#                are skipped unless --from <dir> points at an export of it
 #   local_only:  files that exist only in this repo; never fetched, never pruned
 #   index_edits: (find, replace) pairs applied to upstream index.html after the
 #                generic transforms; each `find` must match exactly once, else
@@ -107,6 +113,36 @@ GAMES = {
                 '<meta name="apple-mobile-web-app-capable" content="yes">'
                 '<link rel="icon" type="image/svg+xml" href="./favicon.svg">'
                 '<link rel="stylesheet" href="style.css"></head>',
+            ),
+        ],
+    },
+    "santa-mission": {
+        "artifact": "https://claude.ai/artifact/27hN7xvYfUWAA6VsAk4vUg",
+        "local_only": ["vendor/three.min.js"],
+        "index_edits": [
+            # three.js r128 is vendored so the game makes no external requests
+            (
+                '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>',
+                '<script src="vendor/three.min.js"></script>',
+            ),
+            # crawlers need absolute image URLs; an artifact has no URL of its own to rewrite
+            (
+                '<meta property="og:type" content="website">',
+                '<link rel="canonical" href="https://alanh0vx.github.io/santa-mission/">\n'
+                '<meta property="og:type" content="website">\n'
+                '<meta property="og:url" content="https://alanh0vx.github.io/santa-mission/">',
+            ),
+            (
+                '<meta property="og:image" content="thumb.jpg">',
+                '<meta property="og:image" content="https://alanh0vx.github.io/santa-mission/thumb.jpg">',
+            ),
+            (
+                '<meta name="twitter:image" content="thumb.jpg">',
+                '<meta name="twitter:image" content="https://alanh0vx.github.io/santa-mission/thumb.jpg">',
+            ),
+            (
+                'content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"',
+                'content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"',
             ),
         ],
     },
@@ -197,6 +233,8 @@ def refs_in(path, text):
 def rehost(name, cfg, text):
     """Point absolute self-links (canonical, og:image, in-game share link...)
     at this site instead of the upstream host."""
+    if "upstream" not in cfg:
+        return text
     here = f"{SITE}/{name}/"
     return text.replace(cfg["upstream"] + "/", here).replace(cfg["upstream"], here)
 
@@ -212,14 +250,31 @@ def transform_index(name, cfg, html):
                 "- upstream markup changed, re-check index_edits"
             )
         html = html.replace(find, repl)
-    if "chatgpt.site" in html:
-        raise RuntimeError(f"{name}: index.html still references chatgpt.site after transforms")
+    if "chatgpt.site" in html or "claude.ai" in html or "claudeusercontent" in html:
+        raise RuntimeError(f"{name}: index.html still references its upstream host after transforms")
     return html
 
 
-def sync(name, cfg, apply, prune):
+def sync(name, cfg, apply, prune, from_dir=None):
     root = REPO / name
-    origin = cfg["upstream"]
+    if from_dir:
+        src = Path(from_dir).resolve()
+        if not (src / "index.html").is_file():
+            raise RuntimeError(f"{name}: no index.html in {src}")
+        origin = f"export {src}"
+
+        def get(p):
+            f = (src / p).resolve()
+            return f.read_bytes() if src in f.parents and f.is_file() else None
+
+        exported = {p.relative_to(src).as_posix() for p in src.rglob("*") if p.is_file() and p.name != ".DS_Store"}
+    else:
+        if "upstream" not in cfg:
+            print(f"== {name}  <-  {cfg['artifact']}\n   skipped: Claude artifact, sync with --from <export-dir> (see chatgpt_ref_game.md)")
+            return False
+        origin = cfg["upstream"] + "/"
+        get = lambda p: fetch(cfg["upstream"], p)  # noqa: E731
+        exported = set()
     local_only = set(cfg["local_only"])
     local = {
         p.relative_to(root).as_posix()
@@ -228,7 +283,7 @@ def sync(name, cfg, apply, prune):
     } - local_only
 
     got, missing, required = {}, set(), {"index.html"}
-    todo = {"index.html"} | local
+    todo = {"index.html"} | local | exported
     seen = set()
     dynamic_done = False
     with ThreadPoolExecutor(8) as pool:
@@ -236,7 +291,7 @@ def sync(name, cfg, apply, prune):
             batch = sorted(todo - seen)
             seen |= todo
             todo = set()
-            for path, data in zip(batch, pool.map(lambda p: fetch(origin, p), batch)):
+            for path, data in zip(batch, pool.map(get, batch)):
                 if data is None:
                     missing.add(path)
                     continue
@@ -259,7 +314,7 @@ def sync(name, cfg, apply, prune):
     if "index.html" not in got:
         raise RuntimeError(f"{name}: could not fetch upstream index.html")
     for p in got:
-        if posixpath.splitext(p)[1] in TEXT_EXT and cfg["upstream"].encode() in got[p]:
+        if posixpath.splitext(p)[1] in TEXT_EXT and cfg.get("upstream", "\0").encode() in got[p]:
             got[p] = rehost(name, cfg, got[p].decode("utf-8")).encode("utf-8")
     got["index.html"] = transform_index(name, cfg, got["index.html"].decode("utf-8")).encode("utf-8")
 
@@ -268,7 +323,7 @@ def sync(name, cfg, apply, prune):
     stale = sorted(local & missing)
     broken = sorted((required & missing) - local_only)
 
-    print(f"== {name}  <-  {origin}/   ({len(got)} upstream files)")
+    print(f"== {name}  <-  {origin}   ({len(got)} upstream files)")
     for label, items in (("changed", changed), ("new", added), ("gone upstream", stale), ("BROKEN REF upstream", broken)):
         for p in items:
             print(f"   {label:>20}: {p}")
@@ -294,15 +349,18 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("games", nargs="*", help="default: all (" + ", ".join(GAMES) + ")")
     ap.add_argument("--apply", action="store_true", help="write changes into the repo")
+    ap.add_argument("--from", dest="from_dir", metavar="DIR", help="sync one game from an exported folder instead of HTTP (Claude artifacts)")
     ap.add_argument("--prune", action="store_true", help="with --apply, delete files upstream no longer has")
     args = ap.parse_args()
     unknown = [g for g in args.games if g not in GAMES]
     if unknown:
         ap.error("unknown game(s): " + ", ".join(unknown))
+    if args.from_dir and len(args.games) != 1:
+        ap.error("--from needs exactly one game")
     dirty = False
     try:
         for name in args.games or GAMES:
-            dirty |= sync(name, GAMES[name], args.apply, args.prune)
+            dirty |= sync(name, GAMES[name], args.apply, args.prune, args.from_dir)
     except Exception as e:  # noqa: BLE001 - report and fail loudly
         print(f"ERROR: {e}", file=sys.stderr)
         return 2
