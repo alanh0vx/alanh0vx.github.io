@@ -60,6 +60,27 @@ VH_META = """<meta name="description" content="鵝頸橋底打小人！揀選4�
 <meta name="twitter:image:alt" content="林婆婆坐喺鵝頸橋底，手執拖鞋打紙小人，打小人遊戲封面。">
 """
 
+SE_META = """<link rel="canonical" href="https://alanh0vx.github.io/santa-express/">
+<meta name="theme-color" content="#8f1d24">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="聖誕狂送！ Santa Express!">
+<meta property="og:locale" content="zh_HK">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:title" content="聖誕狂送！ Santa Express!｜聖誕禮物工場街機遊戲">
+<meta property="og:description" content="平安夜大危機！揀個聖誕老人，睇清小朋友訂單，拎貨、整禮物、包裝再送出，三分鐘內送得幾多得幾多。手機／電腦即玩，支援中英文。">
+<meta property="og:url" content="https://alanh0vx.github.io/santa-express/">
+<meta property="og:image" content="https://alanh0vx.github.io/santa-express/og-cover.jpg">
+<meta property="og:image:secure_url" content="https://alanh0vx.github.io/santa-express/og-cover.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="聖誕狂送！Santa Express! 遊戲封面：聖誕老人同小朋友喺禮物工場。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="聖誕狂送！ Santa Express!">
+<meta name="twitter:description" content="平安夜大危機！揀個聖誕老人，睇訂單、整禮物、包裝送出，三分鐘內送得幾多得幾多。">
+<meta name="twitter:image" content="https://alanh0vx.github.io/santa-express/og-cover.jpg">
+"""
+
 
 def villain_dynamic(texts):
     """game.js builds most asset paths by concatenation, so derive them from
@@ -114,6 +135,14 @@ GAMES = {
                 '<link rel="icon" type="image/svg+xml" href="./favicon.svg">'
                 '<link rel="stylesheet" href="style.css"></head>',
             ),
+        ],
+    },
+    "santa-express": {
+        "artifact": "https://claude.ai/artifact/1udvb2MAKB62jfiKfhLdHt",
+        "local_only": ["og-cover.jpg"],
+        "index_edits": [
+            # upstream has no social tags or cover image
+            ('<link rel="stylesheet" href="style.css">', SE_META + '<link rel="stylesheet" href="style.css">'),
         ],
     },
     "santa-mission": {

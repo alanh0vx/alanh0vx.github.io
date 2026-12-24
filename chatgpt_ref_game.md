@@ -1,6 +1,6 @@
 # Externally-authored reference games (ChatGPT sites + Claude artifacts)
 
-Four games in this repo are **mirrors**. Their source of truth is either a site
+Five games in this repo are **mirrors**. Their source of truth is either a site
 built and hosted with ChatGPT (`*.chatgpt.site`) or a Claude artifact; the copy
 here is what `https://alanh0vx.github.io/` serves. When the upstream game is
 updated, re-sync the local copy and deploy.
@@ -11,6 +11,7 @@ updated, re-sync the local copy and deploy.
 | `hkmj/` | https://alanh0vx.github.io/hkmj/ | https://mahjong-tea-house-hk.orbulat.chatgpt.site/ |
 | `villainhitting/` | https://alanh0vx.github.io/villainhitting/ | https://villain-hitting-ritual-arcade.orbulat.chatgpt.site/ |
 | `santa-mission/` | https://alanh0vx.github.io/santa-mission/ | https://claude.ai/artifact/27hN7xvYfUWAA6VsAk4vUg (Claude artifact, slug `09087a00-2317-4877-b490-325d3bef2b01`) |
+| `santa-express/` | https://alanh0vx.github.io/santa-express/ | https://claude.ai/artifact/1udvb2MAKB62jfiKfhLdHt (Claude artifact, slug `07596e63-8793-4653-bfd5-98da2b0fe31b`) |
 
 **Do not hand-edit game code in these directories** (`game.js`, `style.css`, game
 markup, art, audio) — the next sync overwrites it. Gameplay changes belong
@@ -27,7 +28,7 @@ python3 scripts/sync-chatgpt-games.py --apply          # 2. write the changes (o
 git diff --stat                                        # 3. review what changed
 ```
 
-The plain run skips `santa-mission/` — see "Syncing the Claude artifact" below.
+The plain run skips the Claude-artifact games (`santa-mission/`, `santa-express/`) — see "Syncing the Claude artifact" below.
 
 4. **Smoke-test** each changed game in a browser (`python3 -m http.server 8377`
    from the repo root, then drive `http://localhost:8377/<dir>/` at desktop and
@@ -50,19 +51,22 @@ Reading the report:
   `index_edits` entry hooks onto. Look at the new upstream `index.html`, update
   the anchor in `GAMES[...]["index_edits"]`, re-run.
 
-## Syncing the Claude artifact (`santa-mission/`)
+## Syncing the Claude artifacts (`santa-mission/`, `santa-express/`)
 
 A Claude artifact cannot be downloaded with `curl` (the page is a shell; the
 content frame needs a token). Export it through the `claude-artifacts` MCP
 server instead, then feed the export to the same script:
 
-1. `list_files` with the slug (or the artifact URL) to see what it contains —
-   today `index.html` and `thumb.jpg`.
+1. `list_files` with the slug (or the artifact URL) to see what it contains
+   (`santa-mission`: 2 files; `santa-express`: 27 files, about 7.6 MB).
 2. `read_file` with `slug` and **`paths: [every file listed]`** (not `path`, not
    `read_artifact`): each file is saved whole to disk and the result names the
    folder (`…/artifact-files/<slug>/`). Never retype the HTML from a
-   `read_artifact` response.
-3. `python3 scripts/sync-chatgpt-games.py santa-mission --from <that folder>`
+   `read_artifact` response. One `read_file` call carries at most 4 MiB, so
+   split a large artifact across calls (for `santa-express`: text + audio +
+   fonts in one, the `art/` images in two); all calls save into the same folder.
+   Check the folder holds every listed file before syncing.
+3. `python3 scripts/sync-chatgpt-games.py <dir> --from <that folder>`
    to see the diff, then again with `--apply`.
 4. Smoke-test, commit, push — same as the other games.
 
@@ -127,6 +131,12 @@ Per game:
   If upstream moves to another three.js version, the script aborts on the
   changed `<script>` anchor: vendor the new version and update the edit.
   Progress is saved in `localStorage` (`santa_ops_save`, `santa_ops_stage`).
+
+- **`santa-express/`** — registered in SimpleOS as **"Santa Express"**. No
+  external dependencies. Upstream has no social tags, so the `SE_META` block in
+  the script (canonical, theme-color, Open Graph, Twitter card) is injected
+  before the stylesheet link. Local-only file: `og-cover.jpg`, a 1200×630
+  screenshot of the game's menu — retake it if the menu changes a lot.
 
 `villianhitting/` (misspelled) is only a redirect stub to `villainhitting/` and
 is not synced.

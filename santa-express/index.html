@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>聖誕狂送！ Santa Express!</title><meta name="claude:search" content="Santa Express (聖誕狂送) is a festive 3D gift-workshop arcade game in Cantonese and English. Pick a Santa, read each kid's order, fetch or make the gift at the right stand, wrap it and hand it over before the three-minute timer runs out. Cute chibi isometric Christmas shop with touch and keyboard controls, similar to a cooking-rush or time-management delivery game."><meta name="description" content="A festive chibi 3D gift workshop game."><link rel="canonical" href="https://alanh0vx.github.io/santa-express/">
+<meta name="theme-color" content="#8f1d24">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="聖誕狂送！ Santa Express!">
+<meta property="og:locale" content="zh_HK">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:title" content="聖誕狂送！ Santa Express!｜聖誕禮物工場街機遊戲">
+<meta property="og:description" content="平安夜大危機！揀個聖誕老人，睇清小朋友訂單，拎貨、整禮物、包裝再送出，三分鐘內送得幾多得幾多。手機／電腦即玩，支援中英文。">
+<meta property="og:url" content="https://alanh0vx.github.io/santa-express/">
+<meta property="og:image" content="https://alanh0vx.github.io/santa-express/og-cover.jpg">
+<meta property="og:image:secure_url" content="https://alanh0vx.github.io/santa-express/og-cover.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="聖誕狂送！Santa Express! 遊戲封面：聖誕老人同小朋友喺禮物工場。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="聖誕狂送！ Santa Express!">
+<meta name="twitter:description" content="平安夜大危機！揀個聖誕老人，睇訂單、整禮物、包裝送出，三分鐘內送得幾多得幾多。">
+<meta name="twitter:image" content="https://alanh0vx.github.io/santa-express/og-cover.jpg">
+<link rel="stylesheet" href="style.css"></head>
+<body><div id="game">
+<canvas id="world" aria-label="3D Christmas workshop"></canvas><div id="labels"></div><div id="snow"></div>
+<header><div class="brand"><div class="brandmark"><span class="art brand-art" style="--sheet:url(art/places.webp);--sheet-size:400% 300%;--sheet-pos:33.333% 100%"></span></div><div><strong id="brand">聖誕狂送！</strong><small>SANTA EXPRESS!</small></div></div><div class="topbuttons"><button id="sound" aria-label="Music and sound effects" aria-pressed="true">聲音 開</button><button id="lang">EN</button><button id="pause" aria-label="Pause">Ⅱ</button></div></header>
+<div id="hud"><div class="stat"><span id="stageLabel">平安夜・第一更</span><strong><span class="art score-art" style="--sheet:url(art/places.webp);--sheet-size:400% 300%;--sheet-pos:33.333% 100%"></span> <span id="score">0</span></strong><span id="crowd" title="Customers in shop / capacity">0/5</span></div><div class="timer"><span id="timerLabel">剩餘時間</span><strong id="time">3:00</strong><div class="timer-row"><div class="timerTrack"><i id="timerBar"></i></div><b id="timerPercent">100%</b></div></div><div class="stat right"><span id="goalLabel">送出禮物</span><strong><span id="done">0</span><small id="goal"> 份</small> <span class="art score-art" style="--sheet:url(art/gifts.webp);--sheet-size:400% 300%;--sheet-pos:66.667% 100%"></span></strong></div><div class="stat mini-stat"><span id="avgLabel">平均用時</span><strong id="avg">—</strong><span><span id="missedLabel">錯過訂單</span> <b id="missed">0</b></span></div></div>
+<div id="orders"></div><div id="toast"></div><div id="inventory"><span id="handIcon"></span><div><small id="handTitle">手上物品</small><strong id="hand">空手</strong></div><button id="drop" title="Discard">✕</button></div>
+<button id="guide" aria-label="Next gift action"></button><button id="dash" aria-label="Dash"><span class="speedlines"></span><strong id="dashLabel">衝刺</strong><small id="dashHint">連點兩下 / Shift</small><div class="dash-meter"><i id="dashFill"></i></div></button><div id="hint"><span class="key">W A S D</span> <span id="moveLabel">移動</span>　<span class="key">E / SPACE</span> <span id="actionLabel">互動</span>　<span class="key">Q</span> <span id="dropLabel">放低</span></div>
+<div id="touch"><div class="dpad"><button data-key="ArrowUp">▲</button><div><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button></div></div><button id="touchAction">GO<small>互動 / ACT</small></button></div>
+<div id="overlay"><section id="menu" class="panel"><div class="ribbon" id="ribbon">✦ 北極禮物工場 ✦</div><div class="hero"><span class="hero-snow art" style="--sheet:url(art/places.webp);--sheet-size:400% 300%;--sheet-pos:66.667% 50%"></span><div class="eyebrow">SANTA EXPRESS!</div><h1 id="menuTitle">聖誕狂送<span>！</span></h1><p id="subtitle">平安夜大危機！小朋友等緊禮物，你頂得住嗎？</p></div>
+<div class="menuBody"><div class="sectionTitle"><span id="choose">揀你嘅聖誕老人</span><span class="muted" id="chooseSub">每個角色有獨特能力</span></div><div id="roster"></div><div class="random-venue"><span class="art venue-preview" style="--sheet:url(art/places.webp);--sheet-size:400% 300%;--sheet-pos:66.667% 50%"></span><span id="randomVenue">隨機聖誕場地・每局 3 分鐘</span></div><div class="how"><div><span class="art how-art" style="--sheet:url(art/portraits.webp);--sheet-size:400% 300%;--sheet-pos:33.333% 50%"></span><p id="step1">睇清訂單</p></div><i>›</i><div><span class="art how-art" style="--sheet:url(art/gifts.webp);--sheet-size:400% 300%;--sheet-pos:0% 50%"></span><p id="step2">拎 / 整禮物</p></div><i>›</i><div><span class="art how-art" style="--sheet:url(art/places.webp);--sheet-size:400% 300%;--sheet-pos:33.333% 50%"></span><p id="step3">包裝禮物</p></div><i>›</i><div><span class="art how-art" style="--sheet:url(art/gifts.webp);--sheet-size:400% 300%;--sheet-pos:66.667% 100%"></span><p id="step4">送俾小朋友</p></div></div><button class="primary" id="start">開工！ <span>✦</span></button><p class="controlsNote" id="controlsNote">場地隨機！點一下移動，連點兩下衝刺，或者按大掣自動帶路。</p></div></section></div>
+</div><script src="game.js"></script></body></html>

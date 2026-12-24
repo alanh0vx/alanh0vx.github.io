@@ -354,6 +354,19 @@
                 setTimeout(() => os.closeWindow(windowId), 100);
             }
         });
+
+        os.registerApp({
+            id: 'santa-express',
+            name: 'Santa Express',
+            icon: '🎁',
+            category: 'external',
+            isExternal: true,
+            url: 'santa-express/index.html',
+            onLaunch(windowId) {
+                window.open(this.url, '_blank');
+                setTimeout(() => os.closeWindow(windowId), 100);
+            }
+        });
     </script>
 </body>
 </html>
