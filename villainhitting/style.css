@@ -1710,3 +1710,23 @@ body[data-board="battle"] .control{min-height:var(--battle-tray-height,0px)}
  bottom:calc(100% - var(--floor) - 2%);width:calc(var(--brick-width)*.64);height:calc(var(--brick-width)*.38);
 }
 @keyframes cupDrop{0%{translate:0 -145%;scale:1}25%{translate:0 -160%;rotate:35deg}64%{translate:0 0;rotate:-10deg}75%{translate:0 -21%;rotate:6deg}90%,100%{translate:0 0}}
+
+/* Touch-first arcade: suppress accidental double-tap zoom and selection.
+   Native pinch zoom stays available outside the fighting board. */
+html,body{touch-action:manipulation}
+body{
+ -webkit-user-select:none;user-select:none;
+ -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+}
+button,a,[role="button"],[data-act],dialog{touch-action:manipulation}
+img,svg,canvas{-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.arena,#paperSpace,#targetZoomPaper{touch-action:none}
+input,textarea,select,[contenteditable]:not([contenteditable="false"]){
+ -webkit-user-select:text;user-select:text;-webkit-touch-callout:default;
+ touch-action:manipulation;
+}
+input[type="range"]{touch-action:pan-y}
+@media (pointer:coarse),(max-width:760px){
+ /* iOS zooms into text fields below 16px on focus. */
+ input:not([type="range"]):not([type="file"]),textarea,select{font-size:16px!important}
+}

@@ -960,6 +960,11 @@ function showHelp(requested=0){
  if(!d.open)d.showModal();
 }
 function resetConfirm(){const d=$("#modal");activePicker=null;delete d.dataset.picker;$("#modalTitle").textContent=L("Restart ceremony?","重啟儀式？");$("#modalBody").innerHTML=`<p>${L("Your current ritual progress will be lost.","目前儀式進度將會重置。")}</p><button class="primary" data-act="confirmReset">${L("Restart","重啟")}</button><button class="secondary" data-act="close">${L("Keep playing","繼續遊戲")}</button>`;d.showModal()}
+// Keep native single-click activation (including touch and keyboard).
+// Never cancel touchend/pointerup: doing so can swallow the next strike.
+function editableGestureTarget(el){return !!el?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])')}
+function suppressArcadeGesture(e){if(!editableGestureTarget(e.target)&&e.cancelable!==false)e.preventDefault()}
+for(const event of ["dblclick","contextmenu","selectstart","dragstart"]){document.addEventListener(event,suppressArcadeGesture)}
 document.addEventListener("pointerdown",()=>{if(soundOn){const ready=unlockSfx();if(ready&&typeof ready.catch==="function")ready.catch(()=>{})}},{passive:true});
 document.addEventListener("click",e=>{let b=e.target.closest("[data-act]");if(!b||b.disabled)return;let act=b.dataset.act,i=Number(b.dataset.i);if(state.busy&&!["help","close","journal","helpPage","journalPage"].includes(act))return;switch(act){
  case "hitter":selectHitter(i);break;case "invite":start();break;case "help":showHelp();break;case "helpPage":showHelp(i);break;case "journalPage":openJournal(i);break;case "faceGallery":openFaceGallery();break;case "filter":state.rosterFilter=b.dataset.filter;state.rosterPage=0;renderPanel();if($("#modal").dataset.picker==="faces")openFaceGallery();break;case "rosterPage":state.rosterPage=i;renderPanel();if($("#modal").dataset.picker==="faces")openFaceGallery();tone();break;case "face":{if(!NPCS[i])break;state.npc=i;state.photo=null;state.pixelPhoto=null;state.photoStyle="clay";if($("#modal").dataset.picker==="faces")closePicker();updatePaper();renderPanel();tone();break;}

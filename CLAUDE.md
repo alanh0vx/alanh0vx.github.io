@@ -65,6 +65,18 @@ Separate from SimpleOS, these are self-contained HTML files in their own directo
 - High scores persisted to `localStorage`
 - Back buttons must not use bare `window.close()` — use the fallback chain: `history.back()` → `window.close()` (if opened by script) → `location.href = '/'`
 
+### ChatGPT-hosted reference games (mirrors)
+
+`buzz/`, `hkmj/`, and `villainhitting/` are mirrors of games whose source of truth is a ChatGPT-hosted site. **Don't hand-edit their game code** — it is overwritten on the next sync; local differences live in the sync script's config.
+
+| Dir | Upstream |
+|---|---|
+| `buzz/` | https://buzz-mosquito-mission-94460.orbulat.chatgpt.site/ |
+| `hkmj/` | https://mahjong-tea-house-hk.orbulat.chatgpt.site/ |
+| `villainhitting/` | https://villain-hitting-ritual-arcade.orbulat.chatgpt.site/ |
+
+When asked to sync/update these (or told upstream changed): `python3 scripts/sync-chatgpt-games.py` (check only) → `--apply` → smoke-test the changed game in a browser → commit → push to `main` to deploy. Full procedure, host quirks (missing files return `200 text/html`; injected Cloudflare script), and per-game local differences are in **`chatgpt_ref_game.md`** — read it before syncing.
+
 Games are launched from SimpleOS as external apps (`window.open` in a new tab), registered inline in `index.html`.
 
 ### External Integrations

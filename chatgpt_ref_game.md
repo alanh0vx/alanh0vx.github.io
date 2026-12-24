@@ -1,0 +1,107 @@
+# ChatGPT-hosted reference games
+
+Three games in this repo are **mirrors**. Their source of truth is a site built and
+hosted with ChatGPT (`*.chatgpt.site`); the copy here is what
+`https://alanh0vx.github.io/` serves. When the upstream game is updated, re-sync
+the local copy and deploy.
+
+| Local dir | Live URL | Upstream (source of truth) |
+|---|---|---|
+| `buzz/` | https://alanh0vx.github.io/buzz/ | https://buzz-mosquito-mission-94460.orbulat.chatgpt.site/ |
+| `hkmj/` | https://alanh0vx.github.io/hkmj/ | https://mahjong-tea-house-hk.orbulat.chatgpt.site/ |
+| `villainhitting/` | https://alanh0vx.github.io/villainhitting/ | https://villain-hitting-ritual-arcade.orbulat.chatgpt.site/ |
+
+**Do not hand-edit game code in these directories** (`game.js`, `style.css`, game
+markup, art, audio) — the next sync overwrites it. Gameplay changes belong
+upstream. Anything that must differ locally goes into the sync script's config
+(see "Local differences") so it is re-applied on every sync.
+
+## Sync and deploy
+
+When asked to "sync / update the ChatGPT games" (or told one of them changed):
+
+```bash
+python3 scripts/sync-chatgpt-games.py                  # 1. check all three, writes nothing
+python3 scripts/sync-chatgpt-games.py --apply          # 2. write the changes (or name one game)
+git diff --stat                                        # 3. review what changed
+```
+
+4. **Smoke-test** each changed game in a browser (`python3 -m http.server 8377`
+   from the repo root, then drive `http://localhost:8377/<dir>/` at desktop and
+   phone size — recipe in `.claude/skills/verify/SKILL.md`). Pass = page renders,
+   no JS errors, no failed requests other than `/favicon.ico`.
+5. Commit (`<dir>: sync with upstream …`, one line on what changed) and
+   `git push origin main` — GitHub Pages deploys automatically.
+
+Exit codes of the script: `0` in sync / applied, `1` differences found (check
+mode), `2` error. It never commits or pushes. Stdlib Python only.
+
+Reading the report:
+
+- `changed` / `new` — written by `--apply`.
+- `gone upstream` — a local file upstream no longer serves. Kept by default;
+  delete with `--apply --prune` once you have confirmed nothing still uses it.
+- `BROKEN REF upstream` — upstream HTML/CSS/an `import` points at a file upstream
+  itself does not have. Not ours to fix; mention it to the user.
+- `ERROR … edit anchor matched 0x` — upstream changed the markup an
+  `index_edits` entry hooks onto. Look at the new upstream `index.html`, update
+  the anchor in `GAMES[...]["index_edits"]`, re-run.
+
+## How the script finds files
+
+The host has no file listing, so `scripts/sync-chatgpt-games.py` crawls:
+
+1. `index.html`, then everything it references (`src`/`href`, CSS `url()`, ES
+   `import`s, and string literals in JS that look like asset paths), recursively.
+2. Every file already in the local directory (catches anything the regexes miss).
+3. Per-game `dynamic` hook for asset names built at runtime (see villainhitting).
+
+Host quirk: an unknown path returns **`200 text/html`** (the app shell), not a
+404. The script treats a `text/html` reply for a non-`.html` path as "missing".
+Keep that in mind if you ever probe with `curl`.
+
+**Blind spot:** a brand-new asset whose path is assembled by string
+concatenation in JS, in a pattern no `dynamic` hook knows about, will not be
+discovered. That is what the browser smoke test is for — a 404 there means:
+add the pattern to the game's `dynamic` hook and re-sync.
+
+## Local differences (re-applied automatically)
+
+All games:
+
+- **Cloudflare snippet stripped.** The host injects a
+  `<script>(function(){function c(){…/cdn-cgi/challenge-platform/…</script>`
+  block before `</body>`; it would 404 here.
+- **Self-links re-hosted.** Every absolute upstream URL in text files becomes
+  `https://alanh0vx.github.io/<dir>/` — canonical, `og:url`, `og:image`,
+  `twitter:image`, and in-game share links (e.g. `GAME_LINK` in `buzz/game.js`).
+
+Per game:
+
+- **`buzz/`** — nothing else. 4 files; `og-buzz.jpg` comes from upstream.
+- **`hkmj/`** — `index.html` gets `apple-mobile-web-app-capable` and a
+  `favicon.svg` link added. Local-only files: `favicon.svg`, `.gitignore`,
+  `progress.md` (git-ignored session notes). three.js is vendored under
+  `vendor/` and comes from upstream.
+- **`villainhitting/`** — upstream has no description/social tags, so the
+  `VH_META` block in the script (description, canonical, Open Graph, Twitter
+  card) is injected before the stylesheet link. Local-only files:
+  `og-cover.jpg` (composed from the game's own art — regenerate if the look
+  changes a lot) and `.nojekyll`. Most art/audio paths are built at runtime
+  (`"action/hitter-"+asset+"-"+frame+".webp"`, `"portraits/"+kind+"-"+npc+".webp"`,
+  `"audio/impact-"+sound+".wav"`, …); `villain_dynamic()` derives the candidates
+  from the `HITTERS` / `WEAPONS` / `NPCS` tables in `game.js`. If the roster
+  size or a counter in the description copy changes (4 hitters, 14 tools, 16
+  villains), update the numbers in `VH_META` too.
+
+`villianhitting/` (misspelled) is only a redirect stub to `villainhitting/` and
+is not synced.
+
+## Adding another ChatGPT-hosted game
+
+1. Add an entry to `GAMES` in `scripts/sync-chatgpt-games.py` (`upstream`,
+   `local_only`, `index_edits`, optional `dynamic`), create the directory, run
+   `--apply <dir>`.
+2. Smoke-test; add a `dynamic` hook if the browser shows 404s for assets.
+3. Register it in SimpleOS (`os.registerApp` block in the root `index.html`,
+   `category: 'external'`), add it to the table above and to `CLAUDE.md`.
