@@ -53,7 +53,7 @@ All state (virtual file system, settings, chat history, custom apps) is stored i
 
 ### Standalone Games
 
-Separate from SimpleOS, these are self-contained HTML files in their own directories: `snake/`, `horses/`, `tic/` (only `tic3.html` is live), `tetris/`, `solar_system/`, `star_glazing/`, plus `chinese-chess/`, `virtual-shopping/`, `instant-dict/`, `escape-room/`, `hkmj/`, `buzz/` (BUZZ! Mosquito Mission — raw WebGL, no dependencies), `villainhitting/` (`villianhitting/` is a redirect stub for the old misspelled URL — keep it), `santa-mission/` (3D action game, three.js r128 vendored), `santa-express/` (bilingual gift-workshop arcade game).
+Separate from SimpleOS, these are self-contained HTML files in their own directories: `snake/`, `horses/`, `tic/` (only `tic3.html` is live), `tetris/`, `solar_system/`, `star_glazing/`, plus `chinese-chess/`, `virtual-shopping/`, `instant-dict/`, `escape-room/`, `hkmj/`, `buzz/` (BUZZ! Mosquito Mission — raw WebGL, no dependencies), `villainhitting/` (`villianhitting/` is a redirect stub for the old misspelled URL — keep it), `santa-mission/` (3D action game, three.js r128 vendored), `santa-express/` (bilingual gift-workshop arcade game; migrated from a Claude artifact — this repo is now its source of truth, edit it here. Santa carries one gift; if its kid leaves first, the next kid to arrive asks for that gift — `orphanGift()` in `game.js`).
 
 `escape-room/` (Escape Room 3D) is a procedurally generated escape game: ES modules + three.js 0.160 via CDN importmap. `js/generator.js` + `js/rng.js` + `js/themes.js` are pure (no DOM/three) and headlessly testable in node — `generateRoom(seed)` is deterministic and self-validates via `solveRoom()`; the room JSON doubles as the export/import format (`escapeRoom_save_v1` in localStorage stores the full room + progress). Bilingual via `js/i18n.js` (same pattern as horses). Nothing localized is drawn into 3D CanvasTextures — only language-neutral clock hands, counts, and symbols — so language switching never touches the scene. Debug: `?seed=x` deep-links a room, `?debug=1` dumps the solution path, `window.__er` exposes game/room/scene.
 
@@ -70,7 +70,7 @@ Separate from SimpleOS, these are self-contained HTML files in their own directo
 
 ### Externally-authored reference games (mirrors)
 
-`buzz/`, `hkmj/`, `villainhitting/`, `santa-mission/`, and `santa-express/` are mirrors of games whose source of truth is a ChatGPT-hosted site or a Claude artifact. **Don't hand-edit their game code** — it is overwritten on the next sync; local differences live in the sync script's config.
+`buzz/`, `hkmj/`, `villainhitting/`, and `santa-mission/` are mirrors of games whose source of truth is a ChatGPT-hosted site or a Claude artifact. **Don't hand-edit their game code** — it is overwritten on the next sync; local differences live in the sync script's config.
 
 | Dir | Upstream |
 |---|---|
@@ -78,7 +78,6 @@ Separate from SimpleOS, these are self-contained HTML files in their own directo
 | `hkmj/` | https://mahjong-tea-house-hk.orbulat.chatgpt.site/ |
 | `villainhitting/` | https://villain-hitting-ritual-arcade.orbulat.chatgpt.site/ |
 | `santa-mission/` ("Santa Mission" in the OS; upstream title *Santa: Operation Silent Night*) | https://claude.ai/artifact/27hN7xvYfUWAA6VsAk4vUg (Claude artifact) |
-| `santa-express/` ("Santa Express" in the OS; upstream title *聖誕狂送！ Santa Express!*) | https://claude.ai/artifact/1udvb2MAKB62jfiKfhLdHt (Claude artifact) |
 
 When asked to sync/update these (or told upstream changed): `python3 scripts/sync-chatgpt-games.py` (check only) → `--apply` → smoke-test the changed game in a browser → commit → push to `main` to deploy. Claude artifacts can't be fetched over HTTP: export one with the `claude-artifacts` MCP `read_file` tool (`paths`), then run the script with `<dir> --from <export-dir>`. Full procedure, host quirks (missing files return `200 text/html`; injected Cloudflare script), and per-game local differences are in **`chatgpt_ref_game.md`** — read it before syncing.
 
