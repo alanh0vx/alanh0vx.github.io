@@ -80,8 +80,10 @@ button { font: inherit; color: inherit; }
   position: fixed;
   inset: 0;
   display: flex;
-  align-items: center;
+  align-items: safe center;
   justify-content: center;
+  overflow-y: auto;
+  padding: max(64px, env(safe-area-inset-top)) 0 max(16px, env(safe-area-inset-bottom));
   background:
     radial-gradient(1000px 500px at 70% -10%, #253243 0%, transparent 60%),
     radial-gradient(800px 500px at 10% 110%, #2a2233 0%, transparent 55%),

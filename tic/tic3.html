@@ -16,6 +16,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://alanh0vx.github.io/tic/title.jpg">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../mobile-guard.css">
     <style>
       body {
         font-family: 'Poppins', sans-serif;
@@ -195,7 +196,7 @@
     </style>
   </head>
   <body>
-    <button onclick="goBack()" class="back-btn">✕ Close App</button>
+    <button onclick="goBack()" class="back-btn" aria-label="Close App">✕<span class="back-label"> Close App</span></button>
     <script>
       // Works when the page was opened directly, not just from SimpleOS
       function goBack() {
@@ -276,6 +277,112 @@
 
     .winning-cell {
       background-color: yellow;
+    }
+
+    .back-btn {
+      z-index: 10;
+      top: calc(10px + env(safe-area-inset-top, 0px));
+      left: calc(10px + env(safe-area-inset-left, 0px));
+      min-height: 38px;
+    }
+
+    .winner-message {
+      width: min(300px, 82vw);
+      box-sizing: border-box;
+    }
+
+    /* Phones: the board is the largest square that fits the screen in either
+       orientation, with the title clear of the Close button. */
+    @media (max-width: 768px), (max-height: 500px) {
+      body {
+        padding: calc(8px + env(safe-area-inset-top, 0px)) calc(8px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
+        justify-content: flex-start;
+      }
+
+      .back-btn {
+        padding: 8px 14px;
+        font-size: 13px;
+      }
+
+      h1 {
+        font-size: 1.3rem;
+        margin: 6px 4px 10px;
+        align-self: flex-end;
+      }
+
+      .game-container {
+        padding: 14px;
+        border-width: 1px;
+        border-radius: 14px;
+        width: 100%;
+        max-width: 520px;
+        box-sizing: border-box;
+      }
+
+      .game-info {
+        font-size: 1rem;
+        margin-bottom: 10px;
+      }
+
+      #board {
+        margin-bottom: 14px;
+      }
+
+      .cell {
+        --cell: min(110px, calc((100vw - 60px) / 3), calc((100dvh - 290px) / 3));
+        width: var(--cell);
+        height: var(--cell);
+        min-width: 56px;
+        min-height: 56px;
+        box-sizing: border-box;
+        font-size: 2.2rem;
+      }
+
+      .cell:hover {
+        transform: none;
+      }
+
+      .game-status {
+        margin-top: 10px;
+        font-size: 0.85rem;
+      }
+
+      .game-status p {
+        margin: 4px 0;
+      }
+    }
+
+    @media (max-height: 500px) and (orientation: landscape) {
+      h1,
+      .back-label,
+      .game-status {
+        display: none;
+      }
+
+      body {
+        justify-content: center;
+      }
+
+      .game-container {
+        width: auto;
+        padding: 8px 14px;
+      }
+
+      .game-info {
+        margin-bottom: 6px;
+      }
+
+      #board {
+        margin-bottom: 8px;
+      }
+
+      .cell {
+        --cell: calc((100dvh - 150px) / 3);
+      }
+
+      #reset-button {
+        padding: 8px 20px;
+      }
     }
 
   </style>

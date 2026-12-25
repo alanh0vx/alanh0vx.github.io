@@ -922,3 +922,126 @@ html, body {
   background: var(--border);
   border-radius: 3px;
 }
+
+/* === MOBILE FIT PASS === */
+.screen {
+  min-height: 100dvh;
+}
+
+body {
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  overscroll-behavior: none;
+}
+
+/* Centered screens must stay scrollable from the top when they are taller
+   than the viewport (phones in landscape). */
+#screen-lobby,
+#screen-pregame {
+  justify-content: safe center;
+}
+
+.modal-overlay {
+  align-items: safe center;
+  overflow-y: auto;
+}
+
+.modal {
+  max-height: calc(100dvh - 24px);
+}
+
+@media (pointer: coarse) {
+  /* iOS zooms the page when a focused field's text is under 16px */
+  input[type="text"],
+  input:not([type]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+
+  .btn-small {
+    min-height: 40px;
+  }
+}
+
+@media (max-height: 500px) {
+  #screen-lobby,
+  #screen-pregame {
+    padding: 12px 20px;
+  }
+
+  .modal-overlay {
+    padding: 12px;
+  }
+
+  .modal {
+    padding: 16px 20px;
+  }
+
+  .pregame-panel {
+    padding: 16px 24px;
+  }
+
+  .pregame-panel h2 {
+    margin-bottom: 12px;
+  }
+
+  .form-group {
+    margin-bottom: 10px;
+  }
+
+  /* landscape game: the sidebar is exactly one screen tall, so the move
+     list scrolls and the action buttons stay visible */
+  #screen-game {
+    height: 100dvh;
+  }
+
+  .game-sidebar {
+    width: 250px;
+    min-width: 250px;
+  }
+
+  .history-container {
+    min-height: 0;
+  }
+
+  .sidebar-header,
+  #turnIndicator {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+}
+
+/* portrait phones: turn + actions sit right under the board, move list last */
+@media (max-width: 768px) {
+  #screen-game {
+    min-height: 100dvh;
+  }
+
+  .game-sidebar {
+    max-height: none;
+    overflow: visible;
+  }
+
+  #gameActions {
+    order: 1;
+    border-bottom: 1px solid var(--border);
+  }
+
+  #tutorialBar {
+    order: 2;
+  }
+
+  .history-container {
+    order: 3;
+    flex: none;
+    max-height: 30vh;
+  }
+
+  .history-nav {
+    order: 4;
+  }
+
+  #gameActions .btn {
+    flex: 1 1 calc(33.333% - 4px);
+  }
+}

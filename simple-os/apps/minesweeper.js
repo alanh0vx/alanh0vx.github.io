@@ -78,7 +78,8 @@ os.registerApp({
     renderBoard() {
         const boardEl = document.getElementById('mine-board');
         boardEl.innerHTML = '';
-        boardEl.style.gridTemplateColumns = `repeat(${this.cols}, 30px)`;
+        // column template lives in styles.css so phones can shrink the cells to fit
+        boardEl.style.setProperty('--mine-cols', this.cols);
 
         for (let r = 0; r < this.rows; r++) {
             for (let c = 0; c < this.cols; c++) {

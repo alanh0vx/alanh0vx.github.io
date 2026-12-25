@@ -104,6 +104,12 @@ All games:
   `https://alanh0vx.github.io/<dir>/` — canonical, `og:url`, `og:image`,
   `twitter:image`, and in-game share links (e.g. `GAME_LINK` in `buzz/game.js`).
 
+- **Mobile guard linked.** `<link rel="stylesheet" href="../mobile-guard.css">`
+  is added just before `</head>`: the site-wide stylesheet that turns off
+  double-tap zoom (`touch-action: manipulation`) and accidental text selection
+  on touch screens. Its selectors have minimal specificity, so a game's own
+  `touch-action` / `user-select` rules still win.
+
 Per game:
 
 - **`buzz/`** — nothing else. 4 files; `og-buzz.jpg` comes from upstream.

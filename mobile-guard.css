@@ -1,0 +1,33 @@
+/* Shared mobile guard — linked by every page on the site (and injected into the
+   mirrored games by scripts/sync-chatgpt-games.py).
+   1. No double-tap zoom: any touch-action other than `auto` turns it off, while
+      pinch-zoom and scrolling keep working. `*` has zero specificity, so a
+      page's own `touch-action: none` / `pan-y` rules still win.
+   2. No accidental text selection / iOS callout while tapping on touch screens.
+      Form fields, and anything marked .selectable, stay selectable. */
+* { touch-action: manipulation; }
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+@media (pointer: coarse) {
+    body {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    input,
+    textarea,
+    select,
+    [contenteditable]:not([contenteditable="false"]),
+    .selectable,
+    .selectable * {
+        -webkit-user-select: text;
+        user-select: text;
+        -webkit-touch-callout: default;
+    }
+}

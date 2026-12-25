@@ -20,6 +20,7 @@
     <meta name="twitter:title" content="Solar System Explorer - Interactive 3D Visualization">
     <meta name="twitter:description" content="Explore our solar system in 3D with realistic planets, stars, and constellations.">
     <meta name="twitter:image" content="https://alanh0vx.github.io/solar_system/title.jpg">
+    <link rel="stylesheet" href="../mobile-guard.css">
     <style>
         * {
             margin: 0;
@@ -220,6 +221,14 @@
                 padding: 10px 6px;
                 font-size: 16px;
                 left: 0;
+            }
+        }
+
+        /* touch screens: comfortable hit areas for the floating buttons */
+        @media (pointer: coarse) {
+            button {
+                min-height: 44px;
+                min-width: 44px;
             }
         }
     </style>

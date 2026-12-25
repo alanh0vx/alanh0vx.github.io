@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover" />
 <title>萬能通 OMNI-DICT OD-2026</title>
 <meta name="description" content="萬能通 OMNI·DICT OD-2026 PRO — a single-page browser-based electronic dictionary. EN↔ZH lookup, CC-CEDICT, 唐詩三百首, Wikipedia summaries, calculator, and more — all in one HTML page.">
 <meta property="og:title" content="萬能通 OMNI-DICT OD-2026 - Alan's OS">
@@ -14,6 +14,7 @@
 <meta name="twitter:title" content="萬能通 OMNI-DICT OD-2026 - Alan's OS">
 <meta name="twitter:description" content="萬能通 OMNI·DICT OD-2026 PRO — browser-based electronic dictionary with EN↔ZH lookup, CC-CEDICT, 唐詩三百首, Wikipedia summaries, and a calculator in one page.">
 <meta name="twitter:image" content="https://alanh0vx.github.io/instant-dict/title.png">
+<link rel="stylesheet" href="../mobile-guard.css">
 <style>
   :root {
     --body: #2a2a2c;
@@ -41,6 +42,9 @@
 
   * { box-sizing: border-box; }
   html, body { height: 100%; }
+  /* The 720px device must never widen the page: a wider layout viewport makes
+     mobile browsers zoom out, and fitDevice() then measures the wrong width. */
+  html { overflow-x: hidden; }
   body {
     margin: 0;
     font-family: -apple-system, "Segoe UI", "Helvetica Neue",
@@ -84,8 +88,24 @@
     margin: 0 auto;
   }
   @media (max-width: 740px) {
-    body { padding: 8px; align-items: flex-start; }
+    body {
+      align-items: flex-start;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) calc(8px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
+    }
   }
+
+  /* Portrait phones: the device is scaled down to fit the width, which leaves
+     the keys too short to tap. fitDevice() sets body.is-tall-keys + --key-h
+     so the key rows grow into the free space below (widths never change). */
+  body.is-tall-keys .key,
+  body.is-tall-keys .key--func,
+  body.is-tall-keys .key--space,
+  body.is-tall-keys .key--shift,
+  body.is-tall-keys .key--arrow { height: var(--key-h, 32px); }
+  body.is-tall-keys .key--lang,
+  body.is-tall-keys .key--data { height: calc(var(--key-h, 32px) * 0.78); }
+  body.is-tall-keys .arrow-vstack { height: var(--key-h, 32px); }
+  body.is-tall-keys .key--arrow-half { height: calc((var(--key-h, 32px) - 2px) / 2); }
 
   /* Lid */
   .lid {
@@ -4905,9 +4925,15 @@
     const fit = document.getElementById('device-fit');
     const dev = fit && fit.firstElementChild;
     if (!dev) return;
-    const margin = window.innerWidth < 740 ? 16 : 0;
-    const avail = window.innerWidth - margin;
+    // Width of the body's content box = viewport minus padding and safe areas.
+    // (clientWidth, not innerWidth: innerWidth grows when the browser zooms out.)
+    const cs = getComputedStyle(document.body);
+    const avail = document.documentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const scale = Math.min(1, avail / 720);
+    // Taller keys when shrunk on a portrait screen: aim for ~44px after scaling.
+    const tall = scale < 0.8 && window.innerHeight > window.innerWidth;
+    document.body.classList.toggle('is-tall-keys', tall);
+    if (tall) document.body.style.setProperty('--key-h', Math.round(Math.min(84, 44 / scale)) + 'px');
     dev.style.transform = scale < 1 ? `scale(${scale})` : '';
     fit.style.width = scale < 1 ? (720 * scale) + 'px' : '';
     // Set wrapper height = scaled device height so body layout matches what's visible.

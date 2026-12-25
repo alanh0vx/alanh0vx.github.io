@@ -28,6 +28,7 @@
     <meta property="twitter:description" content="Experience a fully functional web-based operating system with apps like Calculator, Paint, Terminal, File Manager, and more. A virtual desktop experience in your browser!">
     <meta property="twitter:image" content="https://alanh0vx.github.io/images/title.png">
     
+    <link rel="stylesheet" href="mobile-guard.css">
     <link rel="stylesheet" href="simple-os/styles.css">
     <style>
         #splash-screen {
@@ -124,9 +125,9 @@
         </div>
     </div>
 
-    <div id="disclaimer-banner" style="position: fixed; top: 0; left: 0; width: 100%; background: #ff6b35; color: white; text-align: center; padding: 8px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); font-size: 14px; z-index: 10000; border-bottom: 2px solid #ff8c42; display: flex; justify-content: center; align-items: center;">
+    <div id="disclaimer-banner" style="box-sizing: border-box; gap: 8px; position: fixed; top: 0; left: 0; width: 100%; background: #ff6b35; color: white; text-align: center; padding: 8px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); font-size: 14px; z-index: 90; border-bottom: 2px solid #ff8c42; display: flex; justify-content: center; align-items: center;">
         <span style="flex: 1;">⚠️ <strong>Development Notice:</strong> SimpleOS is still in development. Some applications may not work properly or may be incomplete.</span>
-        <button onclick="this.parentElement.style.display='none'; document.getElementById('desktop').style.marginTop='0';" style="background: rgba(255,255,255,0.2); border: 1px solid white; color: white; padding: 4px 12px; cursor: pointer; border-radius: 4px; font-size: 12px; margin-right: 8px;">✕ Close</button>
+        <button onclick="this.parentElement.style.display='none'; syncBannerOffset();" style="background: rgba(255,255,255,0.2); border: 1px solid white; color: white; padding: 4px 12px; cursor: pointer; border-radius: 4px; font-size: 12px; margin-right: 8px; flex: 0 0 auto;">✕ Close</button>
     </div>
     <div id="desktop" style="margin-top: 40px;">
         <div id="icons-container"></div>
@@ -135,7 +136,7 @@
     <div id="taskbar">
         <div id="start-button">Start</div>
         <div id="taskbar-apps"></div>
-        <button id="clear-data-btn" onclick="clearAllData()" style="background: rgba(255, 107, 53, 0.2); border: 1px solid #ff6b35; color: white; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; margin-right: 10px; transition: all 0.2s;" onmouseover="this.style.background='rgba(255, 107, 53, 0.4)'" onmouseout="this.style.background='rgba(255, 107, 53, 0.2)'">
+        <button id="clear-data-btn" aria-label="Clear Data" onclick="clearAllData()" style="background: rgba(255, 107, 53, 0.2); border: 1px solid #ff6b35; color: white; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; margin-right: 10px; transition: all 0.2s;" onmouseover="this.style.background='rgba(255, 107, 53, 0.4)'" onmouseout="this.style.background='rgba(255, 107, 53, 0.2)'">
             🗑️ Clear Data
         </button>
         <div id="taskbar-time"></div>
@@ -188,6 +189,23 @@
         setTimeout(closeSplash, 1200);
         document.getElementById('splash-screen').addEventListener('click', closeSplash);
         document.addEventListener('keydown', closeSplash, { once: true });
+
+        // Keep the desktop clear of the notice banner, whatever height it wraps to
+        function syncBannerOffset() {
+            const banner = document.getElementById('disclaimer-banner');
+            const shown = banner && banner.style.display !== 'none';
+            document.getElementById('desktop').style.marginTop = (shown ? banner.offsetHeight : 0) + 'px';
+            window.dispatchEvent(new Event('resize')); // let the phone grid re-flow
+        }
+        syncBannerOffset();
+        if (window.ResizeObserver) {
+            new ResizeObserver(() => {
+                const banner = document.getElementById('disclaimer-banner');
+                if (banner.style.display !== 'none') {
+                    document.getElementById('desktop').style.marginTop = banner.offsetHeight + 'px';
+                }
+            }).observe(document.getElementById('disclaimer-banner'));
+        }
 
         // Taskbar Clear Data button — the logic lives in os.clearAllData()
         function clearAllData() {

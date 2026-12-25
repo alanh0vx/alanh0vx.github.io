@@ -285,8 +285,8 @@ body {
 }
 
 .mobile-app-icon-image .app-icon-img {
-    width: 56px;
-    height: 56px;
+    width: clamp(34px, 11vmin, 56px);
+    height: clamp(34px, 11vmin, 56px);
     border-radius: 12px;
     filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
 }
@@ -753,6 +753,7 @@ body[data-device="tablet"] .file-item-actions {
 
 .mine-board {
     display: grid;
+    grid-template-columns: repeat(var(--mine-cols, 10), auto);
     gap: 2px;
     background: #bdc3c7;
     padding: 2px;
@@ -905,10 +906,10 @@ body[data-device="tablet"] .file-item-actions {
 }
 
 /* Mobile Responsive */
-@media (max-width: 768px) {
+@media (max-width: 768px), (pointer: coarse) and (max-height: 500px) {
     #desktop {
         padding: 0;
-        bottom: 50px;
+        bottom: calc(50px + env(safe-area-inset-bottom, 0px));
     }
 
     #icons-container {
@@ -948,6 +949,7 @@ body[data-device="tablet"] .file-item-actions {
     #start-button {
         padding: 10px 12px;
         font-size: 12px;
+        margin-right: 6px;
     }
 
     .taskbar-item {
@@ -956,9 +958,10 @@ body[data-device="tablet"] .file-item-actions {
     }
 
     #taskbar-time {
-        padding: 10px 8px;
+        padding: 10px 4px;
         font-size: 10px;
-        min-width: 115px;
+        min-width: 0;
+        flex: 0 0 auto;
     }
 
     .taskbar-time-time {
@@ -974,22 +977,73 @@ body[data-device="tablet"] .file-item-actions {
         bottom: calc(55px + env(safe-area-inset-bottom, 0px));
     }
 
-    .window {
+    /* Fullscreen app windows: pinned to the viewport (not the desktop box, which
+       sits below the notice banner) so the titlebar and its close button are
+       always reachable. */
+    .window,
+    .window.maximized {
+        position: fixed;
         top: 0 !important;
         left: 0 !important;
         right: 0 !important;
         bottom: calc(50px + env(safe-area-inset-bottom, 0px)) !important;
         width: 100% !important;
-        height: calc(100% - 50px - env(safe-area-inset-bottom, 0px)) !important;
+        height: auto !important;
+        min-width: 0;
+        min-height: 0;
         max-width: none !important;
         border-radius: 0;
         padding-left: env(safe-area-inset-left, 0px);
         padding-right: env(safe-area-inset-right, 0px);
     }
 
-    .window.maximized {
-        height: calc(100% - 50px - env(safe-area-inset-bottom, 0px)) !important;
-        bottom: calc(50px + env(safe-area-inset-bottom, 0px)) !important;
+    #disclaimer-banner {
+        font-size: 12px !important;
+        text-align: left !important;
+        padding-left: calc(10px + env(safe-area-inset-left, 0px)) !important;
+        padding-right: env(safe-area-inset-right, 0px) !important;
+    }
+
+    #disclaimer-banner button {
+        min-height: 36px;
+        white-space: nowrap;
+    }
+
+    /* Taskbar: keep Start / running apps / clock on one row */
+    #taskbar-apps {
+        min-width: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    #taskbar-apps::-webkit-scrollbar {
+        display: none;
+    }
+
+    .taskbar-item {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    #start-button {
+        min-height: 40px;
+        display: flex;
+        align-items: center;
+        flex: 0 0 auto;
+    }
+
+    #clear-data-btn {
+        flex: 0 0 auto;
+        min-width: 40px;
+        min-height: 40px;
+        padding: 0 !important;
+        margin: 0 4px !important;
+        font-size: 0 !important;
+    }
+
+    #clear-data-btn::before {
+        content: "🗑️";
+        font-size: 16px;
     }
 
     .window-titlebar {
@@ -1554,7 +1608,7 @@ body[data-device="tablet"] .file-item-actions {
 }
 
 /* Responsive design for mobile */
-@media (max-width: 768px) {
+@media (max-width: 768px), (pointer: coarse) and (max-height: 500px) {
     .worldclock-list {
         grid-template-columns: 1fr;
         padding: 10px;
@@ -2063,7 +2117,7 @@ code {
 }
 
 /* Mobile adjustments for Help app */
-@media (max-width: 768px) {
+@media (max-width: 768px), (pointer: coarse) and (max-height: 500px) {
     .help-app {
         flex-direction: column;
     }
@@ -2388,7 +2442,7 @@ code {
 }
 
 /* Mobile adjustments for games */
-@media (max-width: 768px) {
+@media (max-width: 768px), (pointer: coarse) and (max-height: 500px) {
     .tictactoe-board {
         grid-template-columns: repeat(3, 80px);
         grid-template-rows: repeat(3, 80px);
@@ -2768,7 +2822,7 @@ code {
 }
 
 /* Mobile adjustments for AI Chat */
-@media (max-width: 768px) {
+@media (max-width: 768px), (pointer: coarse) and (max-height: 500px) {
     .ai-chat-header h2 {
         font-size: 16px;
     }
@@ -2807,12 +2861,13 @@ code {
 
 .mobile-page {
     min-width: 100%;
+    width: 100%;
     height: 100%;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: repeat(5, 1fr);
-    gap: 20px;
-    padding: 40px 20px;
+    grid-template-columns: repeat(var(--grid-cols, 4), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--grid-rows, 5), minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px calc(12px + env(safe-area-inset-right, 0px)) 34px calc(12px + env(safe-area-inset-left, 0px));
     align-content: start;
 }
 
@@ -2821,9 +2876,13 @@ code {
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
     cursor: pointer;
     user-select: none;
-    padding: 10px;
+    -webkit-user-select: none;
+    padding: 4px;
     border-radius: 16px;
     transition: background-color 0.2s;
 }
@@ -2833,23 +2892,29 @@ code {
 }
 
 .mobile-app-icon-image {
-    font-size: 56px;
-    margin-bottom: 8px;
+    font-size: clamp(34px, 11vmin, 56px);
+    line-height: 1.15;
+    margin-bottom: 4px;
     filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
 }
 
 .mobile-app-icon-label {
     font-size: 12px;
+    line-height: 1.2;
     color: white;
     text-align: center;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-    word-wrap: break-word;
+    overflow-wrap: anywhere;
     max-width: 100%;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 .mobile-page-indicator {
     position: absolute;
-    bottom: 80px;
+    bottom: 12px;
     left: 50%;
     transform: translateX(-50%);
     display: flex;
@@ -2872,11 +2937,12 @@ code {
 }
 
 .mobile-nav-arrow {
-    position: fixed;
+    position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 50px;
-    height: 50px;
+    width: 44px;
+    height: 44px;
+    opacity: 0.85;
     background: rgba(255, 255, 255, 0.2);
     backdrop-filter: blur(10px);
     border-radius: 50%;
@@ -2897,26 +2963,15 @@ code {
 }
 
 .mobile-nav-left {
-    left: 10px;
+    left: calc(2px + env(safe-area-inset-left, 0px));
 }
 
 .mobile-nav-right {
-    right: 10px;
+    right: calc(2px + env(safe-area-inset-right, 0px));
 }
 
 /* Mobile specific adjustments */
 @media (max-width: 480px) {
-    .mobile-page {
-        grid-template-columns: repeat(4, 1fr);
-        grid-template-rows: repeat(5, 1fr);
-        gap: 15px;
-        padding: 30px 15px;
-    }
-
-    .mobile-app-icon-image {
-        font-size: 48px;
-    }
-
     .mobile-app-icon-label {
         font-size: 11px;
     }
@@ -3116,7 +3171,7 @@ code {
     background: #c0392b;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (pointer: coarse) and (max-height: 500px) {
     .builder-container {
         grid-template-columns: 1fr;
     }
@@ -3332,7 +3387,7 @@ code {
 }
 
 /* ===== Mobile coverage for previously unstyled apps ===== */
-@media (max-width: 768px) {
+@media (max-width: 768px), (pointer: coarse) and (max-height: 500px) {
     .paint-toolbar {
         gap: 8px;
         padding: 8px;
@@ -3433,5 +3488,178 @@ code {
     .snake-mobile-controls button {
         width: 56px;
         height: 56px;
+    }
+}
+
+/* Touch screens: selection is off site-wide (mobile-guard.css); keep reading
+   surfaces copyable. */
+@media (pointer: coarse) {
+    .ai-message-content,
+    .ai-message-content *,
+    .terminal-output,
+    .terminal-output *,
+    .help-content,
+    .help-content * {
+        -webkit-user-select: text;
+        user-select: text;
+        -webkit-touch-callout: default;
+    }
+}
+
+/* ---- Phone fit pass: nothing in an app window may be wider than the screen ---- */
+@media (max-width: 768px), (pointer: coarse) and (max-height: 500px) {
+    /* iOS zooms the page when a focused field's text is under 16px */
+    .window input:not([type="range"]):not([type="color"]):not([type="checkbox"]):not([type="radio"]),
+    .window textarea,
+    .window select,
+    .os-dialog input,
+    .os-dialog textarea,
+    .os-dialog select {
+        font-size: 16px !important;
+    }
+
+    .window-content {
+        overscroll-behavior: contain;
+    }
+
+    /* Minesweeper: the board scales to the window instead of using fixed cells */
+    .minesweeper {
+        padding: 12px;
+        height: auto;
+        min-height: 100%;
+    }
+
+    .mine-toolbar {
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .mine-toolbar button {
+        min-height: var(--tap-min);
+    }
+
+    .mine-board {
+        grid-template-columns: repeat(var(--mine-cols, 10), minmax(0, 1fr));
+        width: min(100%, 440px, max(240px, 100dvh - 230px));
+    }
+
+    .mine-cell {
+        width: auto;
+        height: auto;
+        aspect-ratio: 1;
+        font-size: 14px;
+    }
+
+    /* Terminal */
+    .terminal {
+        padding: 10px;
+        min-width: 0;
+    }
+
+    .terminal-input-line {
+        min-width: 0;
+        flex-wrap: wrap;
+    }
+
+    .terminal-input {
+        min-width: 120px;
+        min-height: 32px;
+    }
+
+    /* Paint: toolbar groups wrap */
+    .paint-toolbar {
+        gap: 8px;
+    }
+
+    .paint-color-picker,
+    .paint-preset-colors,
+    .paint-actions {
+        flex-wrap: wrap;
+    }
+
+    .color-swatch {
+        width: 34px;
+        height: 34px;
+    }
+
+    .paint-actions button {
+        min-height: 40px;
+    }
+
+    .worldclock-app .remove-btn,
+    .remove-btn {
+        min-width: 36px;
+        min-height: 36px;
+    }
+}
+
+/* Settings: sidebar becomes a tab strip when there is no room beside it */
+@media (max-width: 600px) {
+    .settings {
+        flex-direction: column;
+    }
+
+    .settings-sidebar {
+        width: 100%;
+        display: flex;
+        padding: 0;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        flex: 0 0 auto;
+    }
+
+    .settings-nav-item {
+        flex: 1;
+        text-align: center;
+        padding: 12px 6px;
+        min-height: var(--tap-min);
+    }
+
+    .settings-nav-item.active {
+        border-left: none;
+        box-shadow: inset 0 -3px 0 var(--accent-1);
+    }
+
+    .settings-section {
+        padding: 16px;
+    }
+
+    .settings-content select {
+        width: 100%;
+        min-height: var(--tap-min);
+    }
+}
+
+/* Phones held in landscape: Snake puts the d-pad beside the board */
+@media (pointer: coarse) and (max-height: 500px) {
+    .snake-game {
+        flex-flow: row wrap;
+        justify-content: center;
+        align-content: flex-start;
+        gap: 8px 24px;
+        padding: 8px;
+        height: auto;
+        min-height: 100%;
+    }
+
+    .snake-header {
+        width: 100%;
+        margin-bottom: 0;
+    }
+
+    #snake-canvas {
+        width: auto;
+        max-width: 55%;
+        max-height: calc(100dvh - 180px);
+    }
+
+    .snake-controls {
+        margin-top: 0;
+        align-self: center;
+    }
+
+    .snake-controls p {
+        display: none;
     }
 }

@@ -38,6 +38,11 @@ ASSET_EXT = (
 # the upstream host; it 404s anywhere else, so it is always stripped.
 CF_SCRIPT = re.compile(r"<script>\(function\(\)\{function c\(\).*?</script>", re.S)
 
+# Site-wide mobile guard (no double-tap zoom, no accidental text selection on
+# touch screens). Linked last in <head> of every mirrored game; see
+# /mobile-guard.css. Its rules have minimal specificity, so game CSS still wins.
+GUARD_LINK = '<link rel="stylesheet" href="../mobile-guard.css">'
+
 VH_META = """<meta name="description" content="鵝頸橋底打小人！揀選4位打手、14款法器同16個小人，行足請神、稟告、打小人、祭白虎到擲筊八個儀式階段，打走霉運迎好運。手機／電腦即玩，支援中英文。">
 <link rel="canonical" href="https://alanh0vx.github.io/villainhitting/">
 <meta property="og:type" content="website">
@@ -279,6 +284,9 @@ def transform_index(name, cfg, html):
                 "- upstream markup changed, re-check index_edits"
             )
         html = html.replace(find, repl)
+    if html.count("</head>") != 1:
+        raise RuntimeError(f"{name}: expected exactly one </head> to hook the mobile guard onto")
+    html = html.replace("</head>", GUARD_LINK + "\n</head>")
     if "chatgpt.site" in html or "claude.ai" in html or "claudeusercontent" in html:
         raise RuntimeError(f"{name}: index.html still references its upstream host after transforms")
     return html

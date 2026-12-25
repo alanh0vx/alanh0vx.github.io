@@ -15,6 +15,7 @@
 	<meta name="twitter:card" content="summary_large_image">
 	<meta name="twitter:image" content="https://alanh0vx.github.io/snake/title.jpg">
 	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="../mobile-guard.css">
 	<style>
 		body {
 			font-family: 'Poppins', sans-serif;
@@ -215,10 +216,138 @@
 				font-size: 0.85rem;
 			}
 		}
+
+		.back-btn {
+			z-index: 10;
+			top: calc(10px + env(safe-area-inset-top, 0px));
+			left: calc(10px + env(safe-area-inset-left, 0px));
+			min-height: 38px;
+		}
+
+		.game-over {
+			z-index: 20;
+			width: min(280px, 80vw);
+			box-sizing: border-box;
+		}
+
+		/* Phones: title, score, board and d-pad fit one screen; the board is
+		   the largest square that leaves room for the d-pad. */
+		@media (max-width: 768px), (max-height: 500px) {
+			body {
+				padding: calc(8px + env(safe-area-inset-top, 0px)) calc(8px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
+				justify-content: flex-start;
+			}
+			.back-btn {
+				padding: 8px 14px;
+				font-size: 13px;
+			}
+			h1 {
+				font-size: clamp(0.9rem, 4.2vw, 1.2rem);
+				line-height: 26px;
+				margin: 6px 4px 8px;
+				align-self: flex-end;
+			}
+			.game-container {
+				padding: 10px;
+				border-width: 1px;
+				border-radius: 14px;
+				width: 100%;
+				max-width: 520px;
+				box-sizing: border-box;
+			}
+			.score {
+				font-size: 1rem;
+				margin: 0 0 8px;
+			}
+			.pause-btn {
+				padding: 6px 14px;
+				font-size: 0.85rem;
+			}
+			canvas {
+				width: min(100%, calc(100dvh - 310px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+				min-width: 200px;
+				border-width: 2px;
+				box-sizing: border-box;
+			}
+			.controls {
+				margin-top: 6px;
+				font-size: 0.75rem;
+			}
+			.dpad {
+				margin-top: 8px;
+				gap: 6px;
+			}
+			.dpad .dpad-row {
+				gap: 6px;
+			}
+			.dpad button {
+				width: 64px;
+				height: 56px;
+			}
+		}
+		@media (pointer: coarse) and (max-height: 760px) {
+			.controls {
+				display: none;
+			}
+		}
+
+		/* Tablets / unfolded foldables: keep the d-pad on screen too */
+		@media (pointer: coarse) and (min-width: 769px) and (min-height: 501px) {
+			h1 {
+				font-size: 1.6rem;
+				margin: 0 0 10px;
+			}
+			.game-container {
+				padding: 16px 30px;
+			}
+			.score {
+				margin: 0 0 10px;
+			}
+			canvas {
+				width: min(400px, calc(100dvh - 400px));
+			}
+		}
+
+		/* Phones in landscape: score | board | d-pad */
+		@media (max-height: 500px) and (orientation: landscape) {
+			h1,
+			.back-label,
+			.controls {
+				display: none;
+			}
+			body {
+				justify-content: center;
+			}
+			.game-container {
+				width: auto;
+				max-width: none;
+				display: grid;
+				grid-template-columns: auto auto auto;
+				align-items: center;
+				gap: 16px;
+			}
+			.score {
+				margin: 0;
+				display: flex;
+				flex-direction: column;
+				gap: 6px;
+				align-items: center;
+			}
+			.pause-btn {
+				margin-left: 0;
+			}
+			canvas {
+				width: calc(100dvh - 44px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+				min-width: 0;
+			}
+			.dpad {
+				margin-top: 0;
+			}
+		}
 	</style>
 </head>
 <body>
-	<button onclick="goBack()" class="back-btn">✕ Close App</button>
+	<button onclick="goBack()" class="back-btn" aria-label="Close App">✕<span class="back-label"> Close App</span></button>
 
 	<h1>🐍 Greedy Snake Game</h1>
 
@@ -258,6 +387,7 @@ const highScoreElement = document.getElementById('highScore');
 let score = 0;
 let gameRunning = true;
 let paused = false;
+let waiting = true; // the snake holds still until the first input, so it can't die before you're ready
 let highScore = parseInt(localStorage.getItem('snakeHighScore'), 10) || 0;
 highScoreElement.textContent = highScore;
 
@@ -316,10 +446,10 @@ function generateFood() {
   }
 }
 
-// Define the game loop
-function loop() {
-  if (!gameRunning || paused) return;
-  
+const START_HINT = window.matchMedia('(pointer: coarse)').matches ? 'Swipe or tap an arrow to start' : 'Press an arrow key to start';
+
+// One game tick: move, collide, eat. Returns false when the game ended.
+function step() {
   // Move the snake
   snake.x += snake.dx;
   snake.y += snake.dy;
@@ -327,14 +457,14 @@ function loop() {
   // Check for collision with walls
   if (snake.x < 0 || snake.x >= canvas.width || snake.y < 0 || snake.y >= canvas.height) {
     gameOver();
-    return;
+    return false;
   }
   
   // Check for collision with self
   for (let cell of snake.cells) {
     if (cell.x === snake.x && cell.y === snake.y) {
       gameOver();
-      return;
+      return false;
     }
   }
   
@@ -351,7 +481,16 @@ function loop() {
     // Remove tail (normal movement)
     snake.cells.pop();
   }
+  return true;
+}
+
+// Define the game loop
+function loop() {
+  if (!gameRunning || paused) return;
   
+  // The snake holds still until the player's first input
+  if (!waiting && !step()) return;
+
   // Draw the game board
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   
@@ -381,6 +520,15 @@ function loop() {
     ctx.lineWidth = 1;
     ctx.strokeRect(cell.x, cell.y, 10, 10);
   });
+
+  if (waiting) {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.fillRect(0, 250, canvas.width, 60);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '600 20px Poppins, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(START_HINT, canvas.width / 2, 287);
+  }
 }
 
 function gameOver() {
@@ -401,6 +549,7 @@ function restartGame() {
   score = 0;
   gameRunning = true;
   paused = false;
+  waiting = true;
   document.getElementById('pauseBtn').textContent = '⏸ Pause';
   scoreElement.textContent = score;
   gameOverDiv.style.display = 'none';
@@ -422,6 +571,7 @@ function restartGame() {
 
 function setDirection(dir) {
   if (!gameRunning || paused) return;
+  waiting = false;
 
   if (dir === 'left' && snake.dx === 0) {
     snake.dx = -10;

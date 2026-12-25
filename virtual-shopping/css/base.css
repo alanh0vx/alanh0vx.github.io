@@ -300,3 +300,20 @@ button.btn-block { margin-top: 10px; }
   .chips::-webkit-scrollbar-thumb, .deal-row::-webkit-scrollbar-thumb, .mini-row::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, .22); border-radius: 3px; }
   .chips, .deal-row, .mini-row { padding-bottom: 10px; }
 }
+
+/* === Mobile fit pass === */
+/* Header controls keep their compact look but get a 44px hit area */
+.icon-btn, .lang-btn, .user-pill, .logo { position: relative; }
+.icon-btn::after, .lang-btn::after, .user-pill::after { content: ""; position: absolute; inset: -7px -3px; }
+/* iOS zooms the page when a focused field's text is under 16px */
+@media (pointer: coarse) {
+  #search-input, .sortbar select, .co-input, .co-select, input[type="text"], input[type="tel"], input[type="email"], input[type="number"], input[type="password"], textarea, select { font-size: 16px; }
+}
+/* Very narrow phones (320px, folded foldables): leave room for the search box */
+@media (max-width: 380px) {
+  .topbar-inner { gap: 4px; padding: 0 6px; }
+  .theme-quick { display: none; }
+  .user-pill span { display: none; }
+  .searchwrap { min-width: 72px; }
+  .search-ico { display: none; }
+}

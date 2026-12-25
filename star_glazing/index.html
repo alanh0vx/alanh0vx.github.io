@@ -14,6 +14,7 @@
     <meta property="og:url" content="https://alanh0vx.github.io/star_glazing/">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://alanh0vx.github.io/star_glazing/title.jpg">
+    <link rel="stylesheet" href="../mobile-guard.css">
     <style>
         * {
             margin: 0;
@@ -182,6 +183,25 @@
             body.mobile.ui-visible #info,
             body.mobile.ui-visible #zodiac-selector {
                 display: block;
+            }
+        }
+
+        /* the sign list never runs off a short (landscape) screen */
+        #zodiac-selector {
+            max-height: calc(100dvh - 40px);
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* touch screens: comfortable hit areas for the floating buttons */
+        @media (pointer: coarse) {
+            button {
+                min-height: 44px;
+                min-width: 44px;
             }
         }
     </style>

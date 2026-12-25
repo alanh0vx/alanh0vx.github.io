@@ -15,7 +15,9 @@ class SimpleOS {
     detectDeviceMode() {
         const isTouchDevice = window.matchMedia('(pointer: coarse)').matches ||
             'ontouchstart' in window || navigator.maxTouchPoints > 0;
-        if (isTouchDevice && window.innerWidth <= 768) return 'phone';
+        // Narrow touch screens, and phones held in landscape (wide but short).
+        // Keep in sync with the phone media query in styles.css.
+        if (isTouchDevice && (window.innerWidth <= 768 || window.innerHeight <= 500)) return 'phone';
         if (isTouchDevice) return 'tablet';
         return 'desktop';
     }
@@ -46,7 +48,14 @@ class SimpleOS {
 
     updateDeviceMode() {
         const mode = this.detectDeviceMode();
-        if (mode === this.deviceMode) return;
+        if (mode === this.deviceMode) {
+            // Same mode, new viewport (rotation, fold/unfold): re-flow the phone grid
+            if (this.isMobile) {
+                const { cols, rows } = this.getMobileGridSize();
+                if (cols !== this.mobileGrid?.cols || rows !== this.mobileGrid?.rows) this.setupMobileLayout();
+            }
+            return;
+        }
         this.deviceMode = mode;
         this.isMobile = mode === 'phone';
         document.body.dataset.device = mode;
@@ -414,6 +423,16 @@ class SimpleOS {
         e.stopPropagation();
     }
 
+    // How many icons fit on one phone home-screen page for the current viewport
+    getMobileGridSize() {
+        const desktop = document.getElementById('desktop');
+        const w = desktop.clientWidth || window.innerWidth;
+        const h = (desktop.clientHeight || window.innerHeight) - 46; // page padding + dots
+        const cols = Math.max(3, Math.min(8, Math.floor(w / 84)));
+        const rows = Math.max(2, Math.min(6, Math.floor(h / 96)));
+        return { cols, rows };
+    }
+
     setupMobileLayout() {
         if (!this.categoryApps) return;
 
@@ -434,8 +453,12 @@ class SimpleOS {
             });
         });
 
-        // Calculate apps per page (4x5 grid = 20 apps per page)
-        const appsPerPage = 20;
+        // Apps per page follows the viewport (4x5 on a typical portrait phone)
+        const grid = this.getMobileGridSize();
+        this.mobileGrid = grid;
+        iconsContainer.style.setProperty('--grid-cols', grid.cols);
+        iconsContainer.style.setProperty('--grid-rows', grid.rows);
+        const appsPerPage = grid.cols * grid.rows;
         const numPages = Math.ceil(allApps.length / appsPerPage);
 
         // Create pages
